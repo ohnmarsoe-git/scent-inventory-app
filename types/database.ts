@@ -9,6 +9,7 @@ export type Json =
 export type UserRole = "admin" | "staff";
 export type ProductType = "EDP" | "EDT" | "OTHER";
 export type PerfumeSellChannel = "DECANT" | "SEALED" | "BOTH";
+export type PerfumeGender = "WOMEN" | "MEN" | "UNISEX";
 export type PoStatus =
   | "draft"
   | "ordered"
@@ -106,6 +107,7 @@ export type Database = {
           name: string;
           product_type: ProductType;
           sell_channel: PerfumeSellChannel;
+          gender: PerfumeGender;
           default_bottle_size_ml: number;
           notes: string | null;
           is_active: boolean;
@@ -118,6 +120,7 @@ export type Database = {
           name: string;
           product_type?: ProductType;
           sell_channel?: PerfumeSellChannel;
+          gender?: PerfumeGender;
           default_bottle_size_ml: number;
           notes?: string | null;
           is_active?: boolean;
@@ -352,6 +355,7 @@ export type Database = {
       user_role: UserRole;
       product_type: ProductType;
       perfume_sell_channel: PerfumeSellChannel;
+      perfume_gender: PerfumeGender;
       po_status: PoStatus;
       inventory_item_type: InventoryItemType;
       inventory_unit: InventoryUnit;

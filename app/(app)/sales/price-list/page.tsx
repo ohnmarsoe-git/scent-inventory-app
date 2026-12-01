@@ -1,5 +1,6 @@
 import { PriceListWorkspace } from "@/components/sales/price-list-workspace";
 import { PageHeader } from "@/components/ui/page-header";
+import type { PerfumeGenderCode } from "@/lib/domain/customer-price-list";
 import {
   showsOnDecantPriceList,
   showsOnSealedPriceList,
@@ -14,6 +15,13 @@ function asSellChannel(value: unknown): PerfumeSellChannel {
     return value;
   }
   return "BOTH";
+}
+
+function asGender(value: unknown): PerfumeGenderCode | null {
+  if (value === "WOMEN" || value === "MEN" || value === "UNISEX") {
+    return value;
+  }
+  return null;
 }
 
 type PageProps = {
@@ -32,7 +40,9 @@ export default async function PriceListPage({ searchParams }: PageProps) {
   ] = await Promise.all([
     supabase
       .from("perfumes")
-      .select("id, name, default_bottle_size_ml, sell_channel, brands(name)")
+      .select(
+        "id, name, default_bottle_size_ml, sell_channel, gender, brands(name)",
+      )
       .eq("is_active", true)
       .order("name"),
     supabase
@@ -91,6 +101,7 @@ export default async function PriceListPage({ searchParams }: PageProps) {
         quantityMl: stockByPerfume.get(p.id as string) ?? 0,
         bottleSizeMl: Number(p.default_bottle_size_ml) || 0,
         sellChannel,
+        gender: asGender((p as { gender?: unknown }).gender),
       };
     })
     .filter((p) => showsOnDecantPriceList(p.sellChannel));
@@ -108,6 +119,7 @@ export default async function PriceListPage({ searchParams }: PageProps) {
         quantityMl: stockByPerfume.get(p.id as string) ?? 0,
         bottleSizeMl: Number(p.default_bottle_size_ml) || 0,
         sellChannel,
+        gender: asGender((p as { gender?: unknown }).gender),
       };
     })
     .filter((p) => showsOnSealedPriceList(p.sellChannel));

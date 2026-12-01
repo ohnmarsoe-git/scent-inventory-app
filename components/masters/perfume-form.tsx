@@ -17,6 +17,7 @@ import {
   cn,
   fieldClass,
   labelClass,
+  PERFUME_GENDER_LABELS,
   PRODUCT_TYPE_LABELS,
   SELL_CHANNEL_LABELS,
 } from "@/lib/ui";
@@ -73,6 +74,7 @@ export function PerfumeForm({
       name: "",
       product_type: "EDP",
       sell_channel: "BOTH",
+      gender: "UNISEX",
       default_bottle_size_ml: 100,
       notes: "",
       is_active: true,
@@ -337,6 +339,19 @@ export function PerfumeForm({
           </select>
         </label>
         <label className="block space-y-1.5">
+          <span className={labelClass}>Gender</span>
+          <select className={fieldClass} {...register("gender")}>
+            {Object.entries(PERFUME_GENDER_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <span className="block text-xs text-[var(--muted)]">
+            Used to group the customer price list (Women, then Unisex, then Men).
+          </span>
+        </label>
+        <label className="block space-y-1.5 sm:col-span-2">
           <span className={labelClass}>Price list</span>
           <select className={fieldClass} {...register("sell_channel")}>
             {Object.entries(SELL_CHANNEL_LABELS).map(([value, label]) => (

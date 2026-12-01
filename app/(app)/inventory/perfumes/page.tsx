@@ -13,6 +13,7 @@ import { parsePageParam } from "@/lib/pagination";
 import { createClient } from "@/lib/supabase/server";
 import {
   btnSecondaryClass,
+  PERFUME_GENDER_LABELS,
   PRODUCT_TYPE_LABELS,
   SELL_CHANNEL_LABELS,
 } from "@/lib/ui";
@@ -62,7 +63,7 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
   let query = supabase
     .from("perfumes")
     .select(
-      "id, name, product_type, sell_channel, default_bottle_size_ml, notes, is_active, brands(name)",
+      "id, name, product_type, sell_channel, gender, default_bottle_size_ml, notes, is_active, brands(name)",
       { count: "exact" },
     )
     .order("name");
@@ -135,6 +136,7 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
                   <th className="px-4 py-3 font-medium">Perfume</th>
                   <th className="px-4 py-3 font-medium">Brand</th>
                   <th className="px-4 py-3 font-medium">Type</th>
+                  <th className="px-4 py-3 font-medium">Gender</th>
                   <th className="px-4 py-3 font-medium">Price list</th>
                   <th className="px-4 py-3 font-medium">Sealed bottle</th>
                   <th className="px-4 py-3 font-medium">Status</th>
@@ -149,6 +151,8 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
                     "name" in perfume.brands
                       ? String(perfume.brands.name)
                       : "—";
+                  const gender =
+                    (perfume as { gender?: string }).gender ?? "UNISEX";
                   return (
                     <tr
                       key={perfume.id}
@@ -161,6 +165,9 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
                       <td className="px-4 py-3 text-[var(--muted)]">
                         {PRODUCT_TYPE_LABELS[perfume.product_type] ??
                           perfume.product_type}
+                      </td>
+                      <td className="px-4 py-3 text-[var(--muted)]">
+                        {PERFUME_GENDER_LABELS[gender] ?? "Unisex"}
                       </td>
                       <td className="px-4 py-3 text-[var(--muted)]">
                         {SELL_CHANNEL_LABELS[
@@ -204,6 +211,8 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
                 "name" in perfume.brands
                   ? String(perfume.brands.name)
                   : "—";
+              const gender =
+                (perfume as { gender?: string }).gender ?? "UNISEX";
               return (
                 <div
                   key={perfume.id}
@@ -216,7 +225,7 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
                         {brandName} ·{" "}
                         {PRODUCT_TYPE_LABELS[perfume.product_type] ??
                           perfume.product_type}{" "}
-                        ·{" "}
+                        · {PERFUME_GENDER_LABELS[gender] ?? "Unisex"} ·{" "}
                         {SELL_CHANNEL_LABELS[
                           (perfume as { sell_channel?: string }).sell_channel ??
                             "BOTH"

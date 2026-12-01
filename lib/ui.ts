@@ -24,6 +24,12 @@ export const SELL_CHANNEL_LABELS: Record<string, string> = {
   BOTH: "Both",
 };
 
+export const PERFUME_GENDER_LABELS: Record<string, string> = {
+  WOMEN: "Women",
+  MEN: "Men",
+  UNISEX: "Unisex",
+};
+
 export const CONSUMABLE_CATEGORIES = [
   "Bottle",
   "Twist bottle",

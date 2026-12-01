@@ -7,6 +7,7 @@ import {
   PriceListEditor,
   type PriceListPerfume,
 } from "@/components/sales/price-list-editor";
+import { PriceListExportLinks } from "@/components/sales/price-list-export-links";
 import type {
   BottleCostSize,
   CapChoice,
@@ -44,29 +45,32 @@ export function PriceListWorkspace({
 }: PriceListWorkspaceProps) {
   return (
     <div className="space-y-4">
-      <div className="flex overflow-hidden border border-[var(--stroke)] self-start w-fit">
-        <Link
-          href="/sales/price-list"
-          className={
-            tab === "decant"
-              ? `${btnPrimaryClass} rounded-none`
-              : `${btnSecondaryClass} rounded-none border-0`
-          }
-          aria-current={tab === "decant" ? "page" : undefined}
-        >
-          Decant pour
-        </Link>
-        <Link
-          href="/sales/price-list?tab=full"
-          className={
-            tab === "full"
-              ? `${btnPrimaryClass} rounded-none`
-              : `${btnSecondaryClass} rounded-none border-0 border-l border-[var(--stroke)]`
-          }
-          aria-current={tab === "full" ? "page" : undefined}
-        >
-          Sealed / mini
-        </Link>
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex w-fit overflow-hidden border border-[var(--stroke)] self-start">
+          <Link
+            href="/sales/price-list"
+            className={
+              tab === "decant"
+                ? `${btnPrimaryClass} rounded-none`
+                : `${btnSecondaryClass} rounded-none border-0`
+            }
+            aria-current={tab === "decant" ? "page" : undefined}
+          >
+            Decant pour
+          </Link>
+          <Link
+            href="/sales/price-list?tab=full"
+            className={
+              tab === "full"
+                ? `${btnPrimaryClass} rounded-none`
+                : `${btnSecondaryClass} rounded-none border-0 border-l border-[var(--stroke)]`
+            }
+            aria-current={tab === "full" ? "page" : undefined}
+          >
+            Sealed / mini
+          </Link>
+        </div>
+        <PriceListExportLinks tab={tab} />
       </div>
 
       {tab === "full" ? (

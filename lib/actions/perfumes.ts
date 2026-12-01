@@ -65,6 +65,7 @@ export async function createPerfume(input: unknown): Promise<ActionResult> {
         name: parsed.name,
         product_type: parsed.product_type,
         sell_channel: parsed.sell_channel,
+        gender: parsed.gender,
         default_bottle_size_ml: parsed.default_bottle_size_ml,
         notes: parsed.notes ?? null,
         is_active: parsed.is_active,
@@ -72,7 +73,16 @@ export async function createPerfume(input: unknown): Promise<ActionResult> {
       .select("id")
       .single();
 
-    if (error) return actionError(error, "Could not create perfume.");
+    if (error) {
+      if (error.message?.includes("gender")) {
+        return {
+          ok: false,
+          error:
+            "Gender is not in the database yet. In the Supabase SQL editor, run supabase/migrations/20261201140000_perfume_gender.sql, then save again.",
+        };
+      }
+      return actionError(error, "Could not create perfume.");
+    }
     revalidatePerfumes();
     return { ok: true, id: data.id };
   } catch (error) {
@@ -97,13 +107,23 @@ export async function updatePerfume(
         name: parsed.name,
         product_type: parsed.product_type,
         sell_channel: parsed.sell_channel,
+        gender: parsed.gender,
         default_bottle_size_ml: parsed.default_bottle_size_ml,
         notes: parsed.notes ?? null,
         is_active: parsed.is_active,
       })
       .eq("id", id);
 
-    if (error) return actionError(error, "Could not update perfume.");
+    if (error) {
+      if (error.message?.includes("gender")) {
+        return {
+          ok: false,
+          error:
+            "Gender is not in the database yet. In the Supabase SQL editor, run supabase/migrations/20261201140000_perfume_gender.sql, then save again.",
+        };
+      }
+      return actionError(error, "Could not update perfume.");
+    }
     revalidatePerfumes();
     return { ok: true, id };
   } catch (error) {
