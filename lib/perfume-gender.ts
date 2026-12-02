@@ -7,6 +7,43 @@ export function asPerfumeGender(value: unknown): PerfumeGenderCode | null {
   return null;
 }
 
+/** Map free-text search like "women" / "for her" to a gender code. */
+export function genderFromSearchText(
+  value: string | null | undefined,
+): PerfumeGenderCode | null {
+  const text = value?.trim().toLowerCase() ?? "";
+  if (!text) return null;
+  if (
+    text === "w" ||
+    text === "women" ||
+    text === "woman" ||
+    text === "female" ||
+    text === "for her" ||
+    text === "(w)"
+  ) {
+    return "WOMEN";
+  }
+  if (
+    text === "m" ||
+    text === "men" ||
+    text === "man" ||
+    text === "male" ||
+    text === "for him" ||
+    text === "(m)"
+  ) {
+    return "MEN";
+  }
+  if (
+    text === "u" ||
+    text === "uni" ||
+    text === "unisex" ||
+    text === "(u)"
+  ) {
+    return "UNISEX";
+  }
+  return null;
+}
+
 export function isMissingGenderColumn(error: { message?: string } | null | undefined) {
   const message = error?.message ?? "";
   return (

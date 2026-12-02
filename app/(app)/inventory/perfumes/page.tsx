@@ -10,7 +10,11 @@ import { SearchFilter } from "@/components/ui/search-filter";
 import { StatusPill } from "@/components/ui/status-pill";
 import { setPerfumeActive } from "@/lib/actions/perfumes";
 import { parsePageParam } from "@/lib/pagination";
-import { isMissingGenderColumn } from "@/lib/perfume-gender";
+import {
+  asPerfumeGender,
+  genderFromSearchText,
+  isMissingGenderColumn,
+} from "@/lib/perfume-gender";
 import { createClient } from "@/lib/supabase/server";
 import {
   btnSecondaryClass,
@@ -20,7 +24,12 @@ import {
 } from "@/lib/ui";
 
 type PageProps = {
-  searchParams: Promise<{ q?: string; archived?: string; page?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    archived?: string;
+    page?: string;
+    gender?: string;
+  }>;
 };
 
 type PerfumeListRow = {
@@ -39,6 +48,8 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const q = params.q?.trim() ?? "";
   const showArchived = params.archived === "1";
+  const genderFilter =
+    asPerfumeGender(params.gender) ?? genderFromSearchText(params.gender);
   const { page, from, to } = parsePageParam(params.page);
 
   const supabase = await createClient();
@@ -46,6 +57,7 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
   let matchedIds: string[] | null = null;
   if (q) {
     const pattern = `%${q}%`;
+    const qGender = genderFromSearchText(q);
     let byNameQuery = supabase
       .from("perfumes")
       .select("id")
@@ -62,13 +74,28 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
       ? byBrandQuery.eq("is_active", false)
       : byBrandQuery.eq("is_active", true);
 
-    const [byName, byBrand] = await Promise.all([byNameQuery, byBrandQuery]);
+    const queries: Array<PromiseLike<{ data: { id: string }[] | null }>> = [
+      byNameQuery,
+      byBrandQuery,
+    ];
+    if (qGender) {
+      let byGenderQuery = supabase
+        .from("perfumes")
+        .select("id")
+        .eq("gender", qGender);
+      byGenderQuery = showArchived
+        ? byGenderQuery.eq("is_active", false)
+        : byGenderQuery.eq("is_active", true);
+      queries.push(byGenderQuery);
+    }
+
+    const results = await Promise.all(queries);
     matchedIds = [
       ...new Set(
-        [
-          ...(byName.data ?? []).map((row) => row.id),
-          ...(byBrand.data ?? []).map((row) => row.id),
-        ].filter(Boolean),
+        results
+          .flatMap((result) => result.data ?? [])
+          .map((row) => row.id)
+          .filter(Boolean),
       ),
     ];
   }
@@ -82,21 +109,24 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
               ? "No matching archived perfumes"
               : "No matching perfumes"
           }
-          description="Try another perfume or brand name."
+          description="Try another perfume, brand, or gender (Women / Men / Unisex)."
         />
       </PerfumesShell>
     );
   }
 
-  function applyPerfumeFilters<T extends { eq: Function; in: Function; range: Function }>(
-    query: T,
-  ) {
-    let next = showArchived
-      ? query.eq("is_active", false)
-      : query.eq("is_active", true);
-    if (matchedIds?.length) next = next.in("id", matchedIds);
-    return next.range(from, to);
-  }
+  let listQuery = supabase
+    .from("perfumes")
+    .select(
+      "id, name, product_type, sell_channel, gender, default_bottle_size_ml, notes, is_active, brands(name)",
+      { count: "exact" },
+    )
+    .order("name");
+  listQuery = showArchived
+    ? listQuery.eq("is_active", false)
+    : listQuery.eq("is_active", true);
+  if (genderFilter) listQuery = listQuery.eq("gender", genderFilter);
+  if (matchedIds?.length) listQuery = listQuery.in("id", matchedIds);
 
   let perfumes: PerfumeListRow[] | null = null;
   let error: { message: string } | null = null;
@@ -107,47 +137,54 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
       .from("brands")
       .select("id, name, is_active, perfumes(count)")
       .order("name"),
-    applyPerfumeFilters(
-      supabase
-        .from("perfumes")
-        .select(
-          "id, name, product_type, sell_channel, gender, default_bottle_size_ml, notes, is_active, brands(name)",
-          { count: "exact" },
-        )
-        .order("name"),
-    ),
+    listQuery.range(from, to),
   ]);
 
   if (isMissingGenderColumn(perfumeResult.error)) {
-    const fallback = await applyPerfumeFilters(
-      supabase
-        .from("perfumes")
-        .select(
-          "id, name, product_type, sell_channel, default_bottle_size_ml, notes, is_active, brands(name)",
-          { count: "exact" },
-        )
-        .order("name"),
-    );
+    let fallbackQuery = supabase
+      .from("perfumes")
+      .select(
+        "id, name, product_type, sell_channel, default_bottle_size_ml, notes, is_active, brands(name)",
+        { count: "exact" },
+      )
+      .order("name");
+    fallbackQuery = showArchived
+      ? fallbackQuery.eq("is_active", false)
+      : fallbackQuery.eq("is_active", true);
+    if (matchedIds?.length) fallbackQuery = fallbackQuery.in("id", matchedIds);
+    const fallback = await fallbackQuery.range(from, to);
     perfumes = (fallback.data as PerfumeListRow[] | null) ?? null;
-    error = fallback.error;
+    error = fallback.error
+      ? { message: fallback.error.message }
+      : genderFilter
+        ? {
+            message:
+              "Gender filter needs the database column. Run supabase/migrations/20261201140000_perfume_gender.sql, then reload.",
+          }
+        : null;
     count = fallback.count;
   } else {
     perfumes = (perfumeResult.data as PerfumeListRow[] | null) ?? null;
-    error = perfumeResult.error;
+    error = perfumeResult.error
+      ? { message: perfumeResult.error.message }
+      : null;
     count = perfumeResult.count;
   }
   const total = count ?? 0;
 
   const brandRows = (brands ?? []).map((brand) => {
-    const countRel = brand.perfumes as { count?: number }[] | { count?: number } | null;
-    const count = Array.isArray(countRel)
+    const countRel = brand.perfumes as
+      | { count?: number }[]
+      | { count?: number }
+      | null;
+    const brandCount = Array.isArray(countRel)
       ? Number(countRel[0]?.count ?? 0)
       : Number(countRel?.count ?? 0);
     return {
       id: brand.id as string,
       name: brand.name as string,
       is_active: Boolean(brand.is_active),
-      perfume_count: count,
+      perfume_count: brandCount,
     };
   });
 
@@ -159,11 +196,19 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
         <p className="text-sm text-[var(--danger)]">{error.message}</p>
       ) : !perfumes?.length ? (
         <EmptyState
-          title={showArchived ? "No archived perfumes" : "No perfumes yet"}
+          title={
+            showArchived
+              ? "No archived perfumes"
+              : q || genderFilter
+                ? "No matching perfumes"
+                : "No perfumes yet"
+          }
           description={
             showArchived
               ? "Archived scents will appear here. Uncheck Archived only to see the active catalog."
-              : "Add a perfume and type a brand name — a new brand is created automatically if needed."
+              : q || genderFilter
+                ? "Try another perfume, brand, or gender filter."
+                : "Add a perfume and type a brand name — a new brand is created automatically if needed."
           }
         />
       ) : (
@@ -190,8 +235,7 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
                     "name" in perfume.brands
                       ? String(perfume.brands.name)
                       : "—";
-                  const gender =
-                    (perfume as { gender?: string }).gender ?? "UNISEX";
+                  const gender = perfume.gender ?? "UNISEX";
                   return (
                     <tr
                       key={perfume.id}
@@ -209,10 +253,8 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
                         {PERFUME_GENDER_LABELS[gender] ?? "Unisex"}
                       </td>
                       <td className="px-4 py-3 text-[var(--muted)]">
-                        {SELL_CHANNEL_LABELS[
-                          (perfume as { sell_channel?: string }).sell_channel ??
-                            "BOTH"
-                        ] ?? "Both"}
+                        {SELL_CHANNEL_LABELS[perfume.sell_channel ?? "BOTH"] ??
+                          "Both"}
                       </td>
                       <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
                         Sealed {Number(perfume.default_bottle_size_ml)} ml
@@ -250,8 +292,7 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
                 "name" in perfume.brands
                   ? String(perfume.brands.name)
                   : "—";
-              const gender =
-                (perfume as { gender?: string }).gender ?? "UNISEX";
+              const gender = perfume.gender ?? "UNISEX";
               return (
                 <div
                   key={perfume.id}
@@ -265,10 +306,8 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
                         {PRODUCT_TYPE_LABELS[perfume.product_type] ??
                           perfume.product_type}{" "}
                         · {PERFUME_GENDER_LABELS[gender] ?? "Unisex"} ·{" "}
-                        {SELL_CHANNEL_LABELS[
-                          (perfume as { sell_channel?: string }).sell_channel ??
-                            "BOTH"
-                        ] ?? "Both"}{" "}
+                        {SELL_CHANNEL_LABELS[perfume.sell_channel ?? "BOTH"] ??
+                          "Both"}{" "}
                         · Sealed {Number(perfume.default_bottle_size_ml)} ml
                       </p>
                     </div>
@@ -323,7 +362,10 @@ function PerfumesShell({
       />
 
       <Suspense fallback={null}>
-        <SearchFilter placeholder="Search perfume or brand…" />
+        <SearchFilter
+          placeholder="Search perfume, brand, or gender…"
+          showGenderFilter
+        />
       </Suspense>
 
       {children}

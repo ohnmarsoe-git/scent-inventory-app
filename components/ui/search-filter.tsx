@@ -3,24 +3,27 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 
-import { fieldClass } from "@/lib/ui";
+import { fieldClass, PERFUME_GENDER_LABELS } from "@/lib/ui";
 
 type SearchFilterProps = {
   placeholder?: string;
   showArchivedToggle?: boolean;
   showOutOfStockToggle?: boolean;
+  showGenderFilter?: boolean;
 };
 
 export function SearchFilter({
   placeholder = "Search…",
   showArchivedToggle = true,
   showOutOfStockToggle = false,
+  showGenderFilter = false,
 }: SearchFilterProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [pending, startTransition] = useTransition();
   const qParam = searchParams.get("q") ?? "";
+  const genderParam = searchParams.get("gender") ?? "";
   const archived = searchParams.get("archived") === "1";
   const outOfStock = searchParams.get("stock") === "out";
   const [q, setQ] = useState(qParam);
@@ -58,8 +61,18 @@ export function SearchFilter({
     });
   }
 
+  function setGender(value: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value) params.set("gender", value);
+    else params.delete("gender");
+    params.delete("page");
+    startTransition(() => {
+      router.push(hrefFor(params));
+    });
+  }
+
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
       <input
         type="search"
         value={q}
@@ -69,6 +82,24 @@ export function SearchFilter({
         onChange={(e) => setQ(e.target.value)}
         aria-busy={pending}
       />
+      {showGenderFilter ? (
+        <label className="flex min-h-11 items-center gap-2 text-sm text-[var(--ink-soft)]">
+          <span className="sr-only">Gender</span>
+          <select
+            className={`${fieldClass} min-h-11 w-auto min-w-[9rem]`}
+            value={genderParam}
+            onChange={(e) => setGender(e.target.value)}
+            aria-label="Filter by gender"
+          >
+            <option value="">All genders</option>
+            {Object.entries(PERFUME_GENDER_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       {showArchivedToggle ? (
         <label className="flex min-h-11 items-center gap-2 text-sm text-[var(--ink-soft)]">
           <input
