@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { PerfumeForm } from "@/components/masters/perfume-form";
 import { PageHeader } from "@/components/ui/page-header";
+import { isMissingGenderColumn } from "@/lib/perfume-gender";
 import { createClient } from "@/lib/supabase/server";
 
 type PageProps = {
@@ -12,22 +13,35 @@ export default async function EditPerfumePage({ params }: PageProps) {
   const { id } = await params;
   const supabase = await createClient();
 
-  const [{ data: perfume }, { data: brands }] = await Promise.all([
-    supabase
+  let [{ data: perfume, error: perfumeError }, { data: brands }] =
+    await Promise.all([
+      supabase
+        .from("perfumes")
+        .select(
+          "id, brand_id, name, product_type, sell_channel, gender, default_bottle_size_ml, notes, is_active, brands(name)",
+        )
+        .eq("id", id)
+        .maybeSingle(),
+      supabase
+        .from("brands")
+        .select("id, name, is_active")
+        .eq("is_active", true)
+        .order("name"),
+    ]);
+
+  if (isMissingGenderColumn(perfumeError)) {
+    const fallback = await supabase
       .from("perfumes")
       .select(
-        "id, brand_id, name, product_type, sell_channel, gender, default_bottle_size_ml, notes, is_active, brands(name)",
+        "id, brand_id, name, product_type, sell_channel, default_bottle_size_ml, notes, is_active, brands(name)",
       )
       .eq("id", id)
-      .maybeSingle(),
-    supabase
-      .from("brands")
-      .select("id, name, is_active")
-      .eq("is_active", true)
-      .order("name"),
-  ]);
+      .maybeSingle();
+    perfume = fallback.data;
+    perfumeError = fallback.error;
+  }
 
-  if (!perfume) notFound();
+  if (perfumeError || !perfume) notFound();
 
   const brandOptions = brands ?? [];
   if (

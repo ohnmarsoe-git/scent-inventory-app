@@ -1,12 +1,16 @@
 import { PriceListWorkspace } from "@/components/sales/price-list-workspace";
 import { PageHeader } from "@/components/ui/page-header";
-import type { PerfumeGenderCode } from "@/lib/domain/customer-price-list";
 import {
   showsOnDecantPriceList,
   showsOnSealedPriceList,
   type PerfumeSellChannel,
 } from "@/lib/domain/pricing";
 import { loadPriceListCostSetup } from "@/lib/packaging-costs";
+import {
+  PERFUME_GENDER_MIGRATION_HINT,
+  asPerfumeGender,
+  isMissingGenderColumn,
+} from "@/lib/perfume-gender";
 import { perfumeLabel } from "@/lib/supabase/relations";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,13 +19,6 @@ function asSellChannel(value: unknown): PerfumeSellChannel {
     return value;
   }
   return "BOTH";
-}
-
-function asGender(value: unknown): PerfumeGenderCode | null {
-  if (value === "WOMEN" || value === "MEN" || value === "UNISEX") {
-    return value;
-  }
-  return null;
 }
 
 type PageProps = {
@@ -33,27 +30,42 @@ export default async function PriceListPage({ searchParams }: PageProps) {
   const tab = params.tab === "full" ? "full" : "decant";
   const supabase = await createClient();
 
-  const [
-    { data: perfumes, error: perfumeError },
-    { data: entries, error },
-    { data: liquid },
-  ] = await Promise.all([
-    supabase
+  let genderAvailable = true;
+  let perfumeError: { message: string } | null = null;
+
+  let [{ data: perfumes, error: perfumeSelectError }, { data: entries, error }, { data: liquid }] =
+    await Promise.all([
+      supabase
+        .from("perfumes")
+        .select(
+          "id, name, default_bottle_size_ml, sell_channel, gender, brands(name)",
+        )
+        .eq("is_active", true)
+        .order("name"),
+      supabase
+        .from("price_list_entries")
+        .select("perfume_id, size_ml, sell_price_mmk")
+        .eq("is_active", true),
+      supabase
+        .from("inventory_items")
+        .select("perfume_id, quantity_on_hand, avg_unit_cost_mmk")
+        .eq("item_type", "PERFUME_LIQUID"),
+    ]);
+
+  if (isMissingGenderColumn(perfumeSelectError)) {
+    genderAvailable = false;
+    const fallback = await supabase
       .from("perfumes")
-      .select(
-        "id, name, default_bottle_size_ml, sell_channel, gender, brands(name)",
-      )
+      .select("id, name, default_bottle_size_ml, sell_channel, brands(name)")
       .eq("is_active", true)
-      .order("name"),
-    supabase
-      .from("price_list_entries")
-      .select("perfume_id, size_ml, sell_price_mmk")
-      .eq("is_active", true),
-    supabase
-      .from("inventory_items")
-      .select("perfume_id, quantity_on_hand, avg_unit_cost_mmk")
-      .eq("item_type", "PERFUME_LIQUID"),
-  ]);
+      .order("name");
+    perfumes = fallback.data;
+    perfumeSelectError = fallback.error;
+  }
+
+  if (perfumeSelectError) {
+    perfumeError = { message: perfumeSelectError.message };
+  }
 
   let costSetup: Awaited<ReturnType<typeof loadPriceListCostSetup>> | null =
     null;
@@ -101,7 +113,7 @@ export default async function PriceListPage({ searchParams }: PageProps) {
         quantityMl: stockByPerfume.get(p.id as string) ?? 0,
         bottleSizeMl: Number(p.default_bottle_size_ml) || 0,
         sellChannel,
-        gender: asGender((p as { gender?: unknown }).gender),
+        gender: asPerfumeGender((p as { gender?: unknown }).gender),
       };
     })
     .filter((p) => showsOnDecantPriceList(p.sellChannel));
@@ -119,7 +131,7 @@ export default async function PriceListPage({ searchParams }: PageProps) {
         quantityMl: stockByPerfume.get(p.id as string) ?? 0,
         bottleSizeMl: Number(p.default_bottle_size_ml) || 0,
         sellChannel,
-        gender: asGender((p as { gender?: unknown }).gender),
+        gender: asPerfumeGender((p as { gender?: unknown }).gender),
       };
     })
     .filter((p) => showsOnSealedPriceList(p.sellChannel));
@@ -144,6 +156,12 @@ export default async function PriceListPage({ searchParams }: PageProps) {
         actionHref="/sales/orders/new"
         actionLabel="New sale"
       />
+
+      {!genderAvailable ? (
+        <p className="border border-[var(--stroke)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--muted)]">
+          {PERFUME_GENDER_MIGRATION_HINT}
+        </p>
+      ) : null}
 
       {perfumeError || error || costError || !costSetup ? (
         <p className="text-sm text-[var(--danger)]">

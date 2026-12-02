@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 
 import { exportCustomerPriceList } from "@/lib/domain/customer-price-list-export";
-import type {
-  CustomerPriceListPerfume,
-  PerfumeGenderCode,
-} from "@/lib/domain/customer-price-list";
+import type { CustomerPriceListPerfume } from "@/lib/domain/customer-price-list";
 import type { PerfumeSellChannel } from "@/lib/domain/pricing";
+import {
+  asPerfumeGender,
+  isMissingGenderColumn,
+} from "@/lib/perfume-gender";
 import { perfumeLabel } from "@/lib/supabase/relations";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,13 +15,6 @@ function asSellChannel(value: unknown): PerfumeSellChannel {
     return value;
   }
   return "BOTH";
-}
-
-function asGender(value: unknown): PerfumeGenderCode | null {
-  if (value === "WOMEN" || value === "MEN" || value === "UNISEX") {
-    return value;
-  }
-  return null;
 }
 
 export async function GET(request: Request) {
@@ -36,7 +30,7 @@ export async function GET(request: Request) {
   const tab = url.searchParams.get("tab") === "full" ? "full" : "decant";
   const format = url.searchParams.get("format") === "pdf" ? "pdf" : "csv";
 
-  const [{ data: perfumes, error: perfumeError }, { data: entries, error }] =
+  let [{ data: perfumes, error: perfumeError }, { data: entries, error }] =
     await Promise.all([
       supabase
         .from("perfumes")
@@ -51,18 +45,21 @@ export async function GET(request: Request) {
         .eq("is_active", true),
     ]);
 
+  if (isMissingGenderColumn(perfumeError)) {
+    const fallback = await supabase
+      .from("perfumes")
+      .select("id, name, default_bottle_size_ml, sell_channel, brands(name)")
+      .eq("is_active", true)
+      .order("name");
+    perfumes = fallback.data;
+    perfumeError = fallback.error;
+  }
+
   if (perfumeError || error) {
-    const message = perfumeError?.message || error?.message || "Load failed";
-    if (message.includes("gender")) {
-      return NextResponse.json(
-        {
-          error:
-            "Gender is not in the database yet. In the Supabase SQL editor, run supabase/migrations/20261201140000_perfume_gender.sql, then export again.",
-        },
-        { status: 500 },
-      );
-    }
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: perfumeError?.message || error?.message || "Load failed" },
+      { status: 500 },
+    );
   }
 
   const { data: liquid } = await supabase
@@ -101,7 +98,7 @@ export async function GET(request: Request) {
       sellChannel: asSellChannel(
         (p as { sell_channel?: unknown }).sell_channel,
       ),
-      gender: asGender((p as { gender?: unknown }).gender),
+      gender: asPerfumeGender((p as { gender?: unknown }).gender),
     };
   });
 

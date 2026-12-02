@@ -10,6 +10,7 @@ import { SearchFilter } from "@/components/ui/search-filter";
 import { StatusPill } from "@/components/ui/status-pill";
 import { setPerfumeActive } from "@/lib/actions/perfumes";
 import { parsePageParam } from "@/lib/pagination";
+import { isMissingGenderColumn } from "@/lib/perfume-gender";
 import { createClient } from "@/lib/supabase/server";
 import {
   btnSecondaryClass,
@@ -60,43 +61,53 @@ export default async function PerfumesPage({ searchParams }: PageProps) {
     ];
   }
 
-  let query = supabase
-    .from("perfumes")
-    .select(
-      "id, name, product_type, sell_channel, gender, default_bottle_size_ml, notes, is_active, brands(name)",
-      { count: "exact" },
-    )
-    .order("name");
+  const perfumeSelectWithGender =
+    "id, name, product_type, sell_channel, gender, default_bottle_size_ml, notes, is_active, brands(name)";
+  const perfumeSelectFallback =
+    "id, name, product_type, sell_channel, default_bottle_size_ml, notes, is_active, brands(name)";
 
-  // Default: active only. Show archived: archived only (not mixed with active).
-  query = showArchived
-    ? query.eq("is_active", false)
-    : query.eq("is_active", true);
-  if (matchedIds) {
-    if (!matchedIds.length) {
-      return (
-        <PerfumesShell showArchived={showArchived}>
-          <EmptyState
-            title={
-              showArchived
-                ? "No matching archived perfumes"
-                : "No matching perfumes"
-            }
-            description="Try another perfume or brand name."
-          />
-        </PerfumesShell>
-      );
-    }
-    query = query.in("id", matchedIds);
+  function buildPerfumeQuery(select: string) {
+    let query = supabase
+      .from("perfumes")
+      .select(select, { count: "exact" })
+      .order("name");
+    // Default: active only. Show archived: archived only (not mixed with active).
+    query = showArchived
+      ? query.eq("is_active", false)
+      : query.eq("is_active", true);
+    if (matchedIds?.length) query = query.in("id", matchedIds);
+    return query.range(from, to);
   }
 
-  const [{ data: perfumes, error, count }, { data: brands }] = await Promise.all([
-    query.range(from, to),
+  if (matchedIds && !matchedIds.length) {
+    return (
+      <PerfumesShell showArchived={showArchived}>
+        <EmptyState
+          title={
+            showArchived
+              ? "No matching archived perfumes"
+              : "No matching perfumes"
+          }
+          description="Try another perfume or brand name."
+        />
+      </PerfumesShell>
+    );
+  }
+
+  let [{ data: perfumes, error, count }, { data: brands }] = await Promise.all([
+    buildPerfumeQuery(perfumeSelectWithGender),
     supabase
       .from("brands")
       .select("id, name, is_active, perfumes(count)")
       .order("name"),
   ]);
+
+  if (isMissingGenderColumn(error)) {
+    const fallback = await buildPerfumeQuery(perfumeSelectFallback);
+    perfumes = fallback.data;
+    error = fallback.error;
+    count = fallback.count;
+  }
   const total = count ?? 0;
 
   const brandRows = (brands ?? []).map((brand) => {

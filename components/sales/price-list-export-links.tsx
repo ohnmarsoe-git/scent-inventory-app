@@ -1,4 +1,5 @@
 import { ExportLink } from "@/components/reports/export-link";
+import { btnPrimaryClass } from "@/lib/ui";
 
 type PriceListExportLinksProps = {
   tab: "decant" | "full";
@@ -15,11 +16,15 @@ export function PriceListExportLinks({ tab }: PriceListExportLinksProps) {
   })}`;
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <ExportLink href={excelHref} label="Export Excel" />
-      <ExportLink href={pdfHref} label="Export PDF" />
+    <div className="flex flex-col gap-2 sm:items-end">
+      <div className="flex flex-wrap items-center gap-2">
+        <a href={excelHref} className={btnPrimaryClass}>
+          Download Excel
+        </a>
+        <ExportLink href={pdfHref} label="Download PDF" />
+      </div>
       <p className="text-xs text-[var(--muted)]">
-        Customer copy — Women / Unisex / Men, sell prices only
+        Customer price list — Women / Unisex / Men, sell prices only (no %)
       </p>
     </div>
   );
