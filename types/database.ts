@@ -7,7 +7,14 @@ export type Json =
   | Json[];
 
 export type UserRole = "admin" | "staff";
-export type ProductType = "EDP" | "EDT" | "OTHER";
+export type ProductType =
+  | "EDP"
+  | "EDT"
+  | "MIST"
+  | "DEODORANT"
+  | "DEODORANT_SPRAY"
+  | "BODY_SPRAY"
+  | "OTHER";
 export type PerfumeSellChannel = "DECANT" | "SEALED" | "BOTH";
 export type PerfumeGender = "WOMEN" | "MEN" | "UNISEX";
 export type PoStatus =

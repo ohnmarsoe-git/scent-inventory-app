@@ -23,7 +23,15 @@ export const perfumeSchema = z.object({
   brand_id: z.string().uuid("Select a brand").optional().nullable(),
   brand_name: z.string().trim().min(1, "Brand is required").max(120),
   name: z.string().trim().min(1, "Perfume name is required").max(160),
-  product_type: z.enum(["EDP", "EDT", "OTHER"]),
+  product_type: z.enum([
+    "EDP",
+    "EDT",
+    "MIST",
+    "DEODORANT",
+    "DEODORANT_SPRAY",
+    "BODY_SPRAY",
+    "OTHER",
+  ]),
   sell_channel: z.enum(["DECANT", "SEALED", "BOTH"]).default("BOTH"),
   gender: z.enum(["WOMEN", "MEN", "UNISEX"]).default("UNISEX"),
   default_bottle_size_ml: z.coerce

@@ -15,6 +15,10 @@ export const btnSecondaryClass = "btn-secondary";
 export const PRODUCT_TYPE_LABELS: Record<string, string> = {
   EDP: "Eau de Parfum",
   EDT: "Eau de Toilette",
+  MIST: "Mist",
+  DEODORANT: "Deodorant",
+  DEODORANT_SPRAY: "Deodorant Spray",
+  BODY_SPRAY: "Body Spray",
   OTHER: "Other",
 };
 

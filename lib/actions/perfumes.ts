@@ -81,6 +81,18 @@ export async function createPerfume(input: unknown): Promise<ActionResult> {
             "Gender is not in the database yet. In the Supabase SQL editor, run supabase/migrations/20261201140000_perfume_gender.sql, then save again.",
         };
       }
+      if (
+        error.message?.includes("product_type") ||
+        error.message?.includes("MIST") ||
+        error.message?.includes("DEODORANT") ||
+        error.message?.includes("BODY_SPRAY")
+      ) {
+        return {
+          ok: false,
+          error:
+            "New product types are not in the database yet. In the Supabase SQL editor, run supabase/migrations/20261202104000_perfume_product_types_mist_deo.sql, then save again.",
+        };
+      }
       return actionError(error, "Could not create perfume.");
     }
     revalidatePerfumes();
@@ -120,6 +132,18 @@ export async function updatePerfume(
           ok: false,
           error:
             "Gender is not in the database yet. In the Supabase SQL editor, run supabase/migrations/20261201140000_perfume_gender.sql, then save again.",
+        };
+      }
+      if (
+        error.message?.includes("product_type") ||
+        error.message?.includes("MIST") ||
+        error.message?.includes("DEODORANT") ||
+        error.message?.includes("BODY_SPRAY")
+      ) {
+        return {
+          ok: false,
+          error:
+            "New product types are not in the database yet. In the Supabase SQL editor, run supabase/migrations/20261202104000_perfume_product_types_mist_deo.sql, then save again.",
         };
       }
       return actionError(error, "Could not update perfume.");

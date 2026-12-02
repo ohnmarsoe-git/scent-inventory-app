@@ -13,7 +13,14 @@ type PerfumeEditRow = {
   id: string;
   brand_id: string;
   name: string;
-  product_type: "EDP" | "EDT" | "OTHER";
+  product_type:
+    | "EDP"
+    | "EDT"
+    | "MIST"
+    | "DEODORANT"
+    | "DEODORANT_SPRAY"
+    | "BODY_SPRAY"
+    | "OTHER";
   sell_channel?: "DECANT" | "SEALED" | "BOTH" | null;
   gender?: "WOMEN" | "MEN" | "UNISEX" | null;
   default_bottle_size_ml: number;
