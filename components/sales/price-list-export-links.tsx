@@ -1,5 +1,4 @@
-import { ExportLink } from "@/components/reports/export-link";
-import { btnPrimaryClass } from "@/lib/ui";
+import { btnPrimaryClass, btnSecondaryClass } from "@/lib/ui";
 
 type PriceListExportLinksProps = {
   tab: "decant" | "full";
@@ -21,7 +20,9 @@ export function PriceListExportLinks({ tab }: PriceListExportLinksProps) {
         <a href={excelHref} className={btnPrimaryClass}>
           Download Excel
         </a>
-        <ExportLink href={pdfHref} label="Download PDF" />
+        <a href={pdfHref} className={btnSecondaryClass}>
+          Download PDF
+        </a>
       </div>
       <p className="text-xs text-[var(--muted)]">
         Customer price list — Women / Unisex / Men, sell prices only (no %)

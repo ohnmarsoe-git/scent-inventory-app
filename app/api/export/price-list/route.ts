@@ -17,6 +17,15 @@ function asSellChannel(value: unknown): PerfumeSellChannel {
   return "BOTH";
 }
 
+type PerfumeRow = {
+  id: string;
+  name: string;
+  default_bottle_size_ml: number | null;
+  sell_channel?: string | null;
+  gender?: string | null;
+  brands?: unknown;
+};
+
 export async function GET(request: Request) {
   const supabase = await createClient();
   const {
@@ -30,29 +39,35 @@ export async function GET(request: Request) {
   const tab = url.searchParams.get("tab") === "full" ? "full" : "decant";
   const format = url.searchParams.get("format") === "pdf" ? "pdf" : "csv";
 
-  let [{ data: perfumes, error: perfumeError }, { data: entries, error }] =
-    await Promise.all([
-      supabase
-        .from("perfumes")
-        .select(
-          "id, name, default_bottle_size_ml, sell_channel, gender, brands(name)",
-        )
-        .eq("is_active", true)
-        .order("name"),
-      supabase
-        .from("price_list_entries")
-        .select("perfume_id, size_ml, sell_price_mmk")
-        .eq("is_active", true),
-    ]);
+  let perfumes: PerfumeRow[] | null = null;
+  let perfumeError: { message: string } | null = null;
 
-  if (isMissingGenderColumn(perfumeError)) {
+  const [perfumeResult, { data: entries, error }] = await Promise.all([
+    supabase
+      .from("perfumes")
+      .select(
+        "id, name, default_bottle_size_ml, sell_channel, gender, brands(name)",
+      )
+      .eq("is_active", true)
+      .order("name"),
+    supabase
+      .from("price_list_entries")
+      .select("perfume_id, size_ml, sell_price_mmk")
+      .eq("is_active", true),
+  ]);
+
+  if (isMissingGenderColumn(perfumeResult.error)) {
     const fallback = await supabase
       .from("perfumes")
       .select("id, name, default_bottle_size_ml, sell_channel, brands(name)")
       .eq("is_active", true)
       .order("name");
-    perfumes = fallback.data;
-    perfumeError = fallback.error;
+    perfumes = (fallback.data as PerfumeRow[] | null) ?? null;
+    if (fallback.error) perfumeError = { message: fallback.error.message };
+  } else if (perfumeResult.error) {
+    perfumeError = { message: perfumeResult.error.message };
+  } else {
+    perfumes = (perfumeResult.data as PerfumeRow[] | null) ?? null;
   }
 
   if (perfumeError || error) {
@@ -88,17 +103,15 @@ export async function GET(request: Request) {
   }
 
   const perfumeRows: CustomerPriceListPerfume[] = (perfumes ?? []).map((p) => {
-    const cost = costByPerfume.get(p.id as string);
+    const cost = costByPerfume.get(p.id);
     return {
-      id: p.id as string,
+      id: p.id,
       label: perfumeLabel(p),
       costPerMl: cost && cost.weight > 0 ? cost.value / cost.weight : 0,
-      quantityMl: stockByPerfume.get(p.id as string) ?? 0,
+      quantityMl: stockByPerfume.get(p.id) ?? 0,
       bottleSizeMl: Number(p.default_bottle_size_ml) || 0,
-      sellChannel: asSellChannel(
-        (p as { sell_channel?: unknown }).sell_channel,
-      ),
-      gender: asPerfumeGender((p as { gender?: unknown }).gender),
+      sellChannel: asSellChannel(p.sell_channel),
+      gender: asPerfumeGender(p.gender),
     };
   });
 
@@ -115,7 +128,12 @@ export async function GET(request: Request) {
     format,
   });
 
-  return new NextResponse(exported.body, {
+  const body =
+    typeof exported.body === "string"
+      ? exported.body
+      : Buffer.from(exported.body);
+
+  return new NextResponse(body, {
     status: 200,
     headers: {
       "Content-Type": exported.contentType,

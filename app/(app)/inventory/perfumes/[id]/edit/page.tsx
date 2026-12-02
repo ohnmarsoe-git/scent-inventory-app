@@ -9,25 +9,39 @@ type PageProps = {
   params: Promise<{ id: string }>;
 };
 
+type PerfumeEditRow = {
+  id: string;
+  brand_id: string;
+  name: string;
+  product_type: "EDP" | "EDT" | "OTHER";
+  sell_channel?: "DECANT" | "SEALED" | "BOTH" | null;
+  gender?: "WOMEN" | "MEN" | "UNISEX" | null;
+  default_bottle_size_ml: number;
+  notes: string | null;
+  is_active: boolean;
+  brands?: unknown;
+};
+
 export default async function EditPerfumePage({ params }: PageProps) {
   const { id } = await params;
   const supabase = await createClient();
 
-  let [{ data: perfume, error: perfumeError }, { data: brands }] =
-    await Promise.all([
-      supabase
-        .from("perfumes")
-        .select(
-          "id, brand_id, name, product_type, sell_channel, gender, default_bottle_size_ml, notes, is_active, brands(name)",
-        )
-        .eq("id", id)
-        .maybeSingle(),
-      supabase
-        .from("brands")
-        .select("id, name, is_active")
-        .eq("is_active", true)
-        .order("name"),
-    ]);
+  let perfume: PerfumeEditRow | null = null;
+
+  const [{ data, error: perfumeError }, { data: brands }] = await Promise.all([
+    supabase
+      .from("perfumes")
+      .select(
+        "id, brand_id, name, product_type, sell_channel, gender, default_bottle_size_ml, notes, is_active, brands(name)",
+      )
+      .eq("id", id)
+      .maybeSingle(),
+    supabase
+      .from("brands")
+      .select("id, name, is_active")
+      .eq("is_active", true)
+      .order("name"),
+  ]);
 
   if (isMissingGenderColumn(perfumeError)) {
     const fallback = await supabase
@@ -37,16 +51,18 @@ export default async function EditPerfumePage({ params }: PageProps) {
       )
       .eq("id", id)
       .maybeSingle();
-    perfume = fallback.data;
-    perfumeError = fallback.error;
+    if (fallback.error || !fallback.data) notFound();
+    perfume = fallback.data as PerfumeEditRow;
+  } else if (perfumeError || !data) {
+    notFound();
+  } else {
+    perfume = data as PerfumeEditRow;
   }
-
-  if (perfumeError || !perfume) notFound();
 
   const brandOptions = brands ?? [];
   if (
     perfume.brand_id &&
-    !brandOptions.some((b) => b.id === perfume.brand_id)
+    !brandOptions.some((b) => b.id === perfume!.brand_id)
   ) {
     const { data: currentBrand } = await supabase
       .from("brands")
@@ -61,7 +77,7 @@ export default async function EditPerfumePage({ params }: PageProps) {
     typeof perfume.brands === "object" &&
     "name" in perfume.brands
       ? String(perfume.brands.name)
-      : brandOptions.find((b) => b.id === perfume.brand_id)?.name ?? "";
+      : brandOptions.find((b) => b.id === perfume!.brand_id)?.name ?? "";
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
@@ -81,9 +97,7 @@ export default async function EditPerfumePage({ params }: PageProps) {
           name: perfume.name,
           product_type: perfume.product_type,
           sell_channel: perfume.sell_channel ?? "BOTH",
-          gender:
-            (perfume as { gender?: "WOMEN" | "MEN" | "UNISEX" }).gender ??
-            "UNISEX",
+          gender: perfume.gender ?? "UNISEX",
           default_bottle_size_ml: Number(perfume.default_bottle_size_ml),
           notes: perfume.notes ?? "",
           is_active: perfume.is_active,
