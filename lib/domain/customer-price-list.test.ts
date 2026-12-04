@@ -146,7 +146,7 @@ describe("customer price list export", () => {
     const exported = exportCustomerPriceList({
       tab: "decant",
       format: "pdf",
-      asOf: new Date("2026-12-01"),
+      asOf: new Date(2026, 11, 1),
       savedPrices: {
         "w1:10": 20000,
         "m1:10": 18000,
@@ -179,5 +179,40 @@ describe("customer price list export", () => {
     const text = new TextDecoder().decode(body);
     assert.ok(text.includes("Women"));
     assert.ok(text.includes("Men"));
+    assert.ok(text.includes("Valid 2026-12-01 to 2026-12-08"));
+    assert.ok(text.includes("/Im1"));
+    assert.ok(text.includes("DCTDecode"));
+    assert.ok(text.includes("/GS1 gs"));
+    assert.ok(text.includes("/ExtGState"));
+  });
+
+  it("exports excel html with logo and 7-day validity", () => {
+    const exported = exportCustomerPriceList({
+      tab: "decant",
+      format: "csv",
+      asOf: new Date(2026, 11, 4),
+      savedPrices: { "w1:10": 20000 },
+      perfumes: [
+        {
+          id: "w1",
+          label: "Brand — Floral (W)",
+          costPerMl: 500,
+          quantityMl: 30,
+          bottleSizeMl: 100,
+          sellChannel: "DECANT",
+        },
+      ],
+    });
+
+    assert.equal(
+      exported.contentType,
+      "application/vnd.ms-excel; charset=utf-8",
+    );
+    assert.ok(exported.filename.endsWith(".xls"));
+    const body = exported.body as string;
+    assert.ok(body.includes("Scent Syntax"));
+    assert.ok(body.includes("Valid 2026-12-04 to 2026-12-11 (7 days)"));
+    assert.ok(body.includes("data:image/png;base64,"));
+    assert.ok(body.includes("Brand"));
   });
 });

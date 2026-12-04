@@ -25,7 +25,8 @@ export function PriceListExportLinks({ tab }: PriceListExportLinksProps) {
         </a>
       </div>
       <p className="text-xs text-[var(--muted)]">
-        Customer price list — Women / Unisex / Men, sell prices only (no %)
+        Customer price list — Women / Unisex / Men, sell prices only (no %).
+        Exports include the logo and are valid for 7 days.
       </p>
     </div>
   );
