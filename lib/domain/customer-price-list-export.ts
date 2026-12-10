@@ -11,6 +11,7 @@ import {
   type CustomerPriceListPerfume,
   type CustomerPriceListTab,
 } from "@/lib/domain/customer-price-list";
+import { CSV_UTF8_BOM, exportSafeText } from "@/lib/csv";
 import { PRICE_LIST_SIZES } from "@/lib/domain/pricing";
 import {
   buildSimpleTablePdf,
@@ -131,7 +132,8 @@ function buildExcelHtml(opts: {
     }
   }
 
-  return `<!DOCTYPE html>
+  // BOM helps Excel/Numbers treat the .xls HTML as UTF-8 on Mac.
+  return `${CSV_UTF8_BOM}<!DOCTYPE html>
 <html xmlns:o="urn:schemas-microsoft-com:office:office"
  xmlns:x="urn:schemas-microsoft-com:office:excel"
  xmlns="http://www.w3.org/TR/REC-html40">
@@ -167,7 +169,7 @@ function decantExcelSections(rows: CustomerDecantPriceRow[]) {
   return groupCustomerRows(rows).map((group) => ({
     label: group.label,
     rows: group.rows.map((row) => [
-      row.scent,
+      exportSafeText(row.scent),
       ...PRICE_LIST_SIZES.map((size) => formatCustomerPrice(row.prices[size])),
     ]),
   }));
@@ -177,7 +179,7 @@ function fullExcelSections(rows: CustomerFullPriceRow[]) {
   return groupCustomerRows(rows).map((group) => ({
     label: group.label,
     rows: group.rows.map((row) => [
-      row.scent,
+      exportSafeText(row.scent),
       `${row.sizeMl}ml`,
       formatCustomerPrice(row.price),
     ]),

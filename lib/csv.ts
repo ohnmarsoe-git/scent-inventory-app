@@ -1,7 +1,22 @@
 /** Minimal CSV helpers (no XLSX dependency — Excel can Save As CSV). */
 
+/** UTF-8 BOM so Excel / Numbers detect encoding instead of MacRoman. */
+export const CSV_UTF8_BOM = "\uFEFF";
+
+/**
+ * Replace fancy dashes/quotes that mojibake when spreadsheets guess MacRoman.
+ * Keeps labels readable as plain ASCII separators.
+ */
+export function exportSafeText(value: string): string {
+  return value
+    .replace(/\u2014/g, "-") // em dash —
+    .replace(/\u2013/g, "-") // en dash –
+    .replace(/\u2018|\u2019/g, "'")
+    .replace(/\u201c|\u201d/g, '"');
+}
+
 export function escapeCsvCell(value: string | number | null | undefined): string {
-  const s = value == null ? "" : String(value);
+  const s = value == null ? "" : exportSafeText(String(value));
   if (/[",\n\r]/.test(s)) {
     return `"${s.replace(/"/g, '""')}"`;
   }
@@ -16,7 +31,7 @@ export function toCsv(
     headers.map(escapeCsvCell).join(","),
     ...rows.map((row) => row.map(escapeCsvCell).join(",")),
   ];
-  return `${lines.join("\n")}\n`;
+  return `${CSV_UTF8_BOM}${lines.join("\n")}\n`;
 }
 
 /** Parse CSV text into header + row objects. Handles quoted commas. */
@@ -24,7 +39,8 @@ export function parseCsv(text: string): {
   headers: string[];
   rows: Record<string, string>[];
 } {
-  const lines = splitCsvLines(text.trim());
+  const normalized = text.replace(/^\uFEFF/, "").trim();
+  const lines = splitCsvLines(normalized);
   if (lines.length === 0) return { headers: [], rows: [] };
 
   const headers = parseCsvLine(lines[0]!).map((h) => h.trim().toLowerCase());

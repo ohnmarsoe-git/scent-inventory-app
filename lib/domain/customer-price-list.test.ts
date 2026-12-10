@@ -213,6 +213,7 @@ describe("customer price list export", () => {
     assert.ok(body.includes("Scent Syntax"));
     assert.ok(body.includes("Valid 2026-12-04 to 2026-12-11 (7 days)"));
     assert.ok(body.includes("data:image/png;base64,"));
-    assert.ok(body.includes("Brand"));
+    assert.ok(body.includes("Brand - Floral (W)"));
+    assert.ok(!body.includes("\u2014"));
   });
 });

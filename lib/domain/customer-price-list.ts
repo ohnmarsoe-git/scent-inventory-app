@@ -315,7 +315,8 @@ export function customerFullCsv(rows: CustomerFullPriceRow[]): string {
 }
 
 export function formatCustomerPrice(value: number | null | undefined): string {
-  if (value == null || !(value > 0)) return "—";
+  // ASCII hyphen — Excel/Numbers mojibake Unicode em dashes on Mac.
+  if (value == null || !(value > 0)) return "-";
   return new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 0,
   }).format(value);
