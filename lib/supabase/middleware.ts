@@ -19,6 +19,7 @@ export async function updateSession(request: NextRequest) {
   const isAuthCallback = path.startsWith("/auth/callback");
   const isGuestAuthRoute = isLoginRoute || isForgotPasswordRoute;
   const isOfflineRoute = path === "/offline";
+  const isSyncApi = path === "/api/sync";
   const isPublicAsset =
     path.startsWith("/_next") ||
     path.startsWith("/favicon") ||
@@ -27,7 +28,7 @@ export async function updateSession(request: NextRequest) {
     path === "/manifest.webmanifest" ||
     path.includes(".");
 
-  if (isPublicAsset) {
+  if (isPublicAsset || isSyncApi) {
     return supabaseResponse;
   }
 

@@ -98,6 +98,11 @@ Perfume inventory, sales, and profit management for a small decant business.
 2. Copy `.env.example` to `.env.local` and set:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY` (server-only, for `/api/sync`)
+   - `INVENTORY_SYNC_TOKEN` (same value as the website)
+
+Website catalog/stock sync: `GET /api/sync` with `Authorization: Bearer <INVENTORY_SYNC_TOKEN>`.
+The payload has brands, perfumes, sell units, qty, and sell price. Cost is omitted.
 See `main-prompt.md` for full product requirements and phased delivery.
 
 3. Run the SQL in `supabase/migrations/20260918000000_initial_schema.sql` in the Supabase SQL editor (or via Supabase CLI).
