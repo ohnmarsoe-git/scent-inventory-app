@@ -139,8 +139,8 @@ export function ReceiveStockForm({
   const openLines = lines.filter((l) => l.received_quantity < l.quantity);
   if (locked) {
     return (
-      <div className="space-y-3">
-        <p className="text-sm text-[var(--danger)]" role="alert">
+      <div className="rows">
+        <p className="text-sm text-error" role="alert">
           {serverError}
         </p>
         <button
@@ -155,7 +155,7 @@ export function ReceiveStockForm({
   }
   if (openLines.length === 0) {
     return (
-      <p className="text-sm text-[var(--muted)]">
+      <p className="text-sm text-muted">
         Nothing left to receive on this purchase order.
       </p>
     );
@@ -168,19 +168,19 @@ export function ReceiveStockForm({
         <input type="date" required className={fieldClass} {...register("received_on")} />
       </label>
 
-      <div className="space-y-3">
+      <div className="rows">
         {openLines.map((line) => {
           const remaining = line.quantity - line.received_quantity;
           const qty = Number(quantities?.[line.id]) || 0;
           return (
             <div
               key={line.id}
-              className="border border-[var(--stroke)] bg-[var(--surface)] p-4"
+              className="row block"
             >
-              <p className="font-medium text-[var(--ink)]">{line.perfume_name}</p>
-              <p className="mt-1 text-sm text-[var(--muted)]">
-                {line.bottle_size_ml} ml · ordered {line.quantity} · received{" "}
-                {line.received_quantity} · remaining {remaining}
+              <p className="font-medium text-ink">{line.perfume_name}</p>
+              <p className="mt-1 text-sm text-muted">
+                {line.bottle_size_ml} ml, ordered {line.quantity}, received{" "}
+                {line.received_quantity}, remaining {remaining}
               </p>
               <label className="mt-3 block max-w-xs space-y-1.5">
                 <span className={labelClass}>Receive bottles</span>
@@ -199,7 +199,7 @@ export function ReceiveStockForm({
                   })}
                 />
               </label>
-              <p className="mt-2 text-xs text-[var(--muted)]">
+              <p className="mt-2 text-xs text-muted">
                 Will add {qty * line.bottle_size_ml} ml to liquid stock
               </p>
             </div>
@@ -207,7 +207,7 @@ export function ReceiveStockForm({
         })}
       </div>
 
-      <div className="grid gap-4 border border-[var(--stroke)] bg-[var(--surface)] p-4 sm:grid-cols-2">
+      <div className="grid gap-4 panel sm:grid-cols-2">
         <label className="block space-y-1.5">
           <span className={labelClass}>Shipping (MMK)</span>
           <input
@@ -230,7 +230,7 @@ export function ReceiveStockForm({
             {...register("other_cost_mmk", { valueAsNumber: true })}
           />
         </label>
-        <p className="text-sm text-[var(--muted)] sm:col-span-2">
+        <p className="text-sm text-muted sm:col-span-2">
           Order total {formatMmk(orderTotal)}. These amounts are saved on the
           purchase order and added into the cost of the bottles you receive now.
           {hasPriorReceipt
@@ -250,12 +250,12 @@ export function ReceiveStockForm({
       </label>
 
       {serverError ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {serverError}
         </p>
       ) : null}
 
-      <div className="flex flex-wrap gap-3">
+      <div className="form-actions">
         <button type="submit" className={btnPrimaryClass}>
           Receive stock
         </button>

@@ -39,9 +39,9 @@ export function InstallPrompt() {
   if (installed || dismissed || !deferred) return null;
 
   return (
-    <div className="border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm">
-      <p className="font-medium text-[var(--ink)]">Install Scent Syntax</p>
-      <p className="mt-1 text-[var(--muted)]">
+    <div className="panel text-sm">
+      <p className="font-medium text-ink">Install Scent Syntax</p>
+      <p className="mt-1 text-muted">
         Add to your home screen for faster access on phone or tablet.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">

@@ -22,15 +22,15 @@ export default async function ExpenseReportPage({ searchParams }: PageProps) {
   }).toString();
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="Expense report"
-        description={`${report.range.label} · by category`}
+        description={`${report.range.label}, by category`}
         backHref="/reports"
         backLabel="Reports"
-      />
-
-      <ExportLink href={`/api/export/expenses?${exportQs}`} />
+      >
+        <ExportLink href={`/api/export/expenses?${exportQs}`} />
+      </PageHeader>
 
       <PeriodFilter
         basePath="/reports/expenses"
@@ -39,8 +39,8 @@ export default async function ExpenseReportPage({ searchParams }: PageProps) {
         to={params.to ?? range.to}
       />
 
-      <div className="border border-[var(--stroke)] bg-[var(--surface)] px-4 py-3 text-sm">
-        <span className="text-[var(--muted)]">Total expenses: </span>
+      <div className="summary">
+        <span className="text-muted">Total expenses: </span>
         <span className="font-medium tabular-nums">
           {formatMmk(report.expenses)}
         </span>
@@ -52,15 +52,15 @@ export default async function ExpenseReportPage({ searchParams }: PageProps) {
           description="Record operating costs under Expenses."
         />
       ) : (
-        <div className="space-y-2">
+        <div className="rows">
           {report.expenseByCategory.map((row) => (
             <div
               key={row.name}
-              className="flex items-center justify-between border border-[var(--stroke)] bg-[var(--surface)] px-4 py-3 text-sm"
+              className="flex items-center justify-between gap-4 border-b border-rule py-3 text-sm"
             >
               <span>
                 {row.name}{" "}
-                <span className="text-[var(--muted)]">
+                <span className="text-muted">
                   ({row.percent.toFixed(0)}%)
                 </span>
               </span>

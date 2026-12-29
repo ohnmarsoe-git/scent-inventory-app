@@ -34,15 +34,15 @@ export default async function PurchaseReportPage({ searchParams }: PageProps) {
   }).toString();
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="Purchase report"
-        description={`${report.range.label} · ${report.outstandingCount} open`}
+        description={`${report.range.label}, ${report.outstandingCount} open`}
         backHref="/reports"
         backLabel="Reports"
-      />
-
-      <ExportLink href={`/api/export/purchases?${exportQs}`} />
+      >
+        <ExportLink href={`/api/export/purchases?${exportQs}`} />
+      </PageHeader>
 
       <PeriodFilter
         basePath="/reports/purchases"
@@ -51,7 +51,7 @@ export default async function PurchaseReportPage({ searchParams }: PageProps) {
         to={params.to ?? range.to}
       />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="stats">
         <Stat label="Purchase amount" value={formatMmk(report.totalPurchase)} />
         <Stat label="Received (est.)" value={formatMmk(report.totalReceived)} />
         <Stat
@@ -67,40 +67,40 @@ export default async function PurchaseReportPage({ searchParams }: PageProps) {
         />
       ) : (
         <>
-          <div className="hidden overflow-hidden border border-[var(--stroke)] bg-[var(--surface)] md:block">
+          <div className="table-wrap hidden md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--stroke)] text-xs uppercase tracking-[0.12em] text-[var(--muted)]">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 font-medium">PO</th>
-                  <th className="px-4 py-3 font-medium">Supplier</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium">Purchase</th>
-                  <th className="px-4 py-3 font-medium">Received</th>
+                  <th className="px-3 py-2 font-semibold">PO</th>
+                  <th className="px-3 py-2 font-semibold">Supplier</th>
+                  <th className="px-3 py-2 font-semibold">Status</th>
+                  <th className="px-3 py-2 font-semibold">Purchase</th>
+                  <th className="px-3 py-2 font-semibold">Received</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row) => (
                   <tr
                     key={row.po_number}
-                    className="border-b border-[var(--stroke)] last:border-0"
+                    className="border-b border-rule last:border-0"
                   >
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <span className="font-medium">{row.po_number}</span>
-                      <span className="ml-2 text-[var(--muted)]">
+                      <span className="ml-2 text-muted">
                         {row.order_date}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-[var(--muted)]">
+                    <td className="px-3 py-3 text-muted">
                       {row.supplier}
                     </td>
-                    <td className="px-4 py-3 text-[var(--muted)]">
+                    <td className="px-3 py-3 text-muted">
                       {row.status}
-                      {row.outstanding ? " · open" : ""}
+                      {row.outstanding ? ", open" : ""}
                     </td>
-                    <td className="px-4 py-3 tabular-nums">
+                    <td className="px-3 py-3 tabular-nums">
                       {formatMmk(row.purchase_amount)}
                     </td>
-                    <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                    <td className="px-3 py-3 tabular-nums text-muted">
                       {formatMmk(row.received_amount)}
                     </td>
                   </tr>
@@ -109,20 +109,20 @@ export default async function PurchaseReportPage({ searchParams }: PageProps) {
             </table>
           </div>
 
-          <div className="space-y-3 md:hidden">
+          <div className="rows md:hidden">
             {rows.map((row) => (
               <div
                 key={row.po_number}
-                className="border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm"
+                className="row block text-sm"
               >
                 <p className="font-medium">
-                  {row.po_number} · {row.supplier}
+                  {row.po_number}, {row.supplier}
                 </p>
-                <p className="mt-1 text-[var(--muted)]">
-                  {row.order_date} · {row.status}
+                <p className="mt-1 text-muted">
+                  {row.order_date}, {row.status}
                 </p>
                 <p className="mt-2 tabular-nums">
-                  {formatMmk(row.purchase_amount)} · recv{" "}
+                  {formatMmk(row.purchase_amount)}, recv{" "}
                   {formatMmk(row.received_amount)}
                 </p>
               </div>
@@ -139,11 +139,11 @@ export default async function PurchaseReportPage({ searchParams }: PageProps) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border border-[var(--stroke)] bg-[var(--surface)] p-4">
-      <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
+    <div>
+      <p className="stat-label">
         {label}
       </p>
-      <p className="mt-2 font-[family-name:var(--font-display)] text-xl tabular-nums">
+      <p className="stat-value mt-1">
         {value}
       </p>
     </div>

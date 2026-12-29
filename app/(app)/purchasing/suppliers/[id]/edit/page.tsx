@@ -20,7 +20,7 @@ export default async function EditSupplierPage({ params }: PageProps) {
   if (!supplier) notFound();
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="page page-narrow">
       <PageHeader
         title="Edit supplier"
         description={supplier.name}

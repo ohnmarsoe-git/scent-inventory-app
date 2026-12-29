@@ -60,7 +60,7 @@ export default async function EditBundleSetPage({ params }: PageProps) {
   }
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-6">
+    <div className="page page-narrow">
       <PageHeader
         title="Edit bundle set"
         description={bundle.name}

@@ -41,7 +41,7 @@ export default async function SuppliersPage({ searchParams }: PageProps) {
   const total = count ?? 0;
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="Suppliers"
         description="Where you buy perfume and packaging."
@@ -56,7 +56,7 @@ export default async function SuppliersPage({ searchParams }: PageProps) {
       </Suspense>
 
       {error ? (
-        <p className="text-sm text-[var(--danger)]">{error.message}</p>
+        <p className="text-sm text-error">{error.message}</p>
       ) : !suppliers?.length ? (
         <EmptyState
           title="No suppliers yet"
@@ -64,34 +64,34 @@ export default async function SuppliersPage({ searchParams }: PageProps) {
         />
       ) : (
         <>
-          <div className="hidden overflow-hidden border border-[var(--stroke)] bg-[var(--surface)] md:block">
+          <div className="table-wrap hidden md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--stroke)] text-xs uppercase tracking-[0.12em] text-[var(--muted)]">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 font-medium">Name</th>
-                  <th className="px-4 py-3 font-medium">Phone</th>
-                  <th className="px-4 py-3 font-medium">Contact</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium" />
+                  <th className="px-3 py-2 font-semibold">Name</th>
+                  <th className="px-3 py-2 font-semibold">Phone</th>
+                  <th className="px-3 py-2 font-semibold">Contact</th>
+                  <th className="px-3 py-2 font-semibold">Status</th>
+                  <th className="px-3 py-2 font-semibold" />
                 </tr>
               </thead>
               <tbody>
                 {suppliers.map((supplier) => (
                   <tr
                     key={supplier.id}
-                    className="border-b border-[var(--stroke)] last:border-0"
+                    className="border-b border-rule last:border-0"
                   >
-                    <td className="px-4 py-3 font-medium">{supplier.name}</td>
-                    <td className="px-4 py-3 text-[var(--muted)]">
+                    <td className="px-3 py-3 font-medium">{supplier.name}</td>
+                    <td className="px-3 py-3 text-muted">
                       {supplier.phone || "—"}
                     </td>
-                    <td className="px-4 py-3 text-[var(--muted)]">
+                    <td className="px-3 py-3 text-muted">
                       {supplier.contact || "—"}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <StatusPill active={supplier.is_active} />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <div className="flex justify-end gap-2">
                         <Link
                           href={`/purchasing/suppliers/${supplier.id}/edit`}
@@ -112,19 +112,19 @@ export default async function SuppliersPage({ searchParams }: PageProps) {
             </table>
           </div>
 
-          <div className="space-y-3 md:hidden">
+          <div className="rows md:hidden">
             {suppliers.map((supplier) => (
               <div
                 key={supplier.id}
-                className="border border-[var(--stroke)] bg-[var(--surface)] p-4"
+                className="row block"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-medium">{supplier.name}</p>
-                    <p className="mt-1 text-sm text-[var(--muted)]">
+                    <p className="mt-1 text-sm text-muted">
                       {[supplier.phone, supplier.contact]
                         .filter(Boolean)
-                        .join(" · ") || "No contact"}
+                        .join(", ") || "No contact"}
                     </p>
                   </div>
                   <StatusPill active={supplier.is_active} />

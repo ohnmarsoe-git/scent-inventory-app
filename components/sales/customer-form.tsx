@@ -63,7 +63,7 @@ export function CustomerForm({
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="mx-auto max-w-xl space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="max-w-xl space-y-5">
       <label className="block space-y-1.5">
         <span className={labelClass}>Customer name</span>
         <input className={fieldClass} {...register("name", { required: true })} />
@@ -82,16 +82,16 @@ export function CustomerForm({
         <span className={labelClass}>Notes</span>
         <textarea className={`${fieldClass} min-h-24`} {...register("notes")} />
       </label>
-      <label className="flex items-center gap-2 text-sm text-[var(--ink-soft)]">
+      <label className="flex items-center gap-2 text-sm text-ink-2">
         <input type="checkbox" {...register("is_active")} />
         Active
       </label>
       {serverError ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {serverError}
         </p>
       ) : null}
-      <div className="flex flex-wrap gap-3">
+      <div className="form-actions">
         <button type="submit" disabled={isSubmitting} className={btnPrimaryClass}>
           {isSubmitting
             ? "Saving…"

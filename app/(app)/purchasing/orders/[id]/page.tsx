@@ -52,10 +52,10 @@ export default async function PurchaseOrderDetailPage({ params }: PageProps) {
     order.status === "ordered" || order.status === "partially_received";
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-8">
+    <div className="page">
       <PageHeader
         title={order.po_number}
-        description={`${supplierName} · ${order.order_date}`}
+        description={`${supplierName}, ${order.order_date}`}
         backHref="/purchasing/orders"
         backLabel="Purchase orders"
       />
@@ -110,48 +110,49 @@ export default async function PurchaseOrderDetailPage({ params }: PageProps) {
         ) : null}
       </div>
 
-      <section className="grid gap-3 border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm sm:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <section className="grid gap-4 panel text-sm sm:grid-cols-3">
         <div className="flex justify-between gap-3 sm:block">
-          <p className="text-[var(--muted)]">Currency</p>
+          <p className="text-muted">Currency</p>
           <p>
             {order.currency} @ {Number(order.exchange_rate)}
           </p>
         </div>
         <div className="flex justify-between gap-3 sm:block">
-          <p className="text-[var(--muted)]">Expected arrival</p>
+          <p className="text-muted">Expected arrival</p>
           <p>{order.expected_arrival_date || "—"}</p>
         </div>
         <div className="flex justify-between gap-3 sm:block">
-          <p className="text-[var(--muted)]">Shipping (MMK)</p>
+          <p className="text-muted">Shipping (MMK)</p>
           <p className="tabular-nums">
             {formatMmk(Number(order.shipping_cost_mmk))}
           </p>
         </div>
         <div className="flex justify-between gap-3 sm:block">
-          <p className="text-[var(--muted)]">Other costs (MMK)</p>
+          <p className="text-muted">Other costs (MMK)</p>
           <p className="tabular-nums">{formatMmk(Number(order.other_cost_mmk))}</p>
         </div>
         <div className="flex justify-between gap-3 sm:block">
-          <p className="text-[var(--muted)]">Subtotal (MMK)</p>
+          <p className="text-muted">Subtotal (MMK)</p>
           <p className="tabular-nums">{formatMmk(Number(order.subtotal_mmk))}</p>
         </div>
         <div className="flex justify-between gap-3 sm:block">
-          <p className="text-[var(--muted)]">Total (MMK)</p>
+          <p className="text-muted">Total (MMK)</p>
           <p className="font-medium tabular-nums">
             {formatMmk(Number(order.total_mmk))}
           </p>
         </div>
         {order.notes ? (
-          <div className="sm:col-span-2">
-            <p className="text-[var(--muted)]">Notes</p>
+          <div className="sm:col-span-3">
+            <p className="text-muted">Notes</p>
             <p className="mt-1">{order.notes}</p>
           </div>
         ) : null}
       </section>
 
       {order.status !== "cancelled" ? (
-        <section className="space-y-3 border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm">
-          <h2 className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
+        <section className="space-y-3 panel text-sm">
+          <h2 className="section-title">
             Deposit
           </h2>
           <DepositForm
@@ -161,12 +162,13 @@ export default async function PurchaseOrderDetailPage({ params }: PageProps) {
           />
         </section>
       ) : null}
+      </div>
 
       <section className="space-y-3">
-        <h2 className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
+        <h2 className="section-title">
           Lines
         </h2>
-        <div className="space-y-3">
+        <div className="rows">
           {items.map(
             (item: {
               id: string;
@@ -183,17 +185,24 @@ export default async function PurchaseOrderDetailPage({ params }: PageProps) {
               return (
                 <div
                   key={item.id}
-                  className="border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm"
+                  className="row block text-sm"
                 >
-                  <p className="font-medium">{label}</p>
-                  <p className="mt-1 text-[var(--muted)]">
-                    {Number(item.bottle_size_ml)} ml × {Number(item.quantity)}{" "}
-                    bottles · unit {formatMmk(Number(item.unit_cost_mmk))} · line{" "}
-                    {formatMmk(Number(item.line_total_mmk))}
-                  </p>
-                  <p className="mt-1 text-[var(--muted)]">
-                    Received {Number(item.received_quantity)} /{" "}
-                    {Number(item.quantity)}
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <p className="font-semibold">{label}</p>
+                    <p className="font-semibold tabular-nums">
+                      {formatMmk(Number(item.line_total_mmk))}
+                    </p>
+                  </div>
+                  <p className="meta mt-1 tabular-nums text-muted">
+                    <span>
+                      {Number(item.bottle_size_ml)} ml × {Number(item.quantity)}{" "}
+                      bottles
+                    </span>
+                    <span>unit {formatMmk(Number(item.unit_cost_mmk))}</span>
+                    <span>
+                      Received {Number(item.received_quantity)} /{" "}
+                      {Number(item.quantity)}
+                    </span>
                   </p>
                 </div>
               );
@@ -203,22 +212,22 @@ export default async function PurchaseOrderDetailPage({ params }: PageProps) {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
+        <h2 className="section-title">
           Receipts
         </h2>
         {!receipts?.length ? (
-          <p className="text-sm text-[var(--muted)]">No receipts yet.</p>
+          <p className="text-sm text-muted">No receipts yet.</p>
         ) : (
-          <div className="space-y-2">
+          <div className="rows">
             {receipts.map((receipt) => (
               <div
                 key={receipt.id}
-                className="border border-[var(--stroke)] bg-[var(--surface)] px-4 py-3 text-sm"
+                className="row block text-sm"
               >
                 <p className="font-medium">{receipt.receipt_number}</p>
-                <p className="text-[var(--muted)]">
+                <p className="text-muted">
                   {new Date(receipt.received_at).toLocaleDateString()}
-                  {receipt.notes ? ` · ${receipt.notes}` : ""}
+                  {receipt.notes ? `, ${receipt.notes}` : ""}
                 </p>
               </div>
             ))}

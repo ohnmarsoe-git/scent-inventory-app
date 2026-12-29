@@ -34,33 +34,55 @@ export default async function DashboardPage() {
     },
   ];
 
-  return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-8">
-      <section>
-        <h1 className="font-[family-name:var(--font-display)] text-3xl tracking-[-0.02em] text-[var(--ink)] lg:text-4xl">
-          Dashboard
-        </h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          {month.range.label} · live sales, payments, and expenses
-        </p>
-      </section>
+  const [sales, paid, actual, fees, outstanding, cogs, gross, expenses, testers, net] =
+    monthMetrics;
 
-      <section className="space-y-3">
-        <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--muted)]">
+  return (
+    <div className="page gap-8">
+      <header className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        <div className="min-w-0">
+          <h1>Dashboard</h1>
+          <p className="mt-1 text-sm text-muted">
+            {month.range.label}, live sales, payments, and expenses
+          </p>
+        </div>
+        <section aria-labelledby="quick-actions">
+          <h2 id="quick-actions" className="sr-only">
+            Quick actions
+          </h2>
+          <QuickActions />
+        </section>
+      </header>
+
+      <section aria-labelledby="this-month" className="flex flex-col gap-4">
+        <h2 id="this-month" className="section-title">
           This month
         </h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {monthMetrics.map((metric) => (
-            <MetricCard key={metric.label} {...metric} />
-          ))}
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-8">
+          <div className="border-t border-ink">
+            <MetricCard {...sales} variant="row" />
+            <MetricCard {...cogs} variant="row" />
+            <MetricCard {...gross} variant="row" emphasize />
+            <MetricCard {...expenses} variant="row" />
+            <MetricCard {...testers} variant="row" />
+            <MetricCard {...fees} variant="row" />
+            <div className="border-y border-ink bg-paper-2 px-5 py-4">
+              <MetricCard {...net} variant="lead" />
+            </div>
+          </div>
+          <div className="border-t border-ink">
+            <MetricCard {...paid} variant="row" />
+            <MetricCard {...actual} variant="row" />
+            <MetricCard {...outstanding} variant="row" />
+          </div>
         </div>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--muted)]">
+      <section aria-labelledby="inventory-metrics" className="flex flex-col gap-4">
+        <h2 id="inventory-metrics" className="section-title">
           Inventory
         </h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="stats grid-cols-2 lg:grid-cols-4">
           {inventoryMetrics.map((metric) => (
             <MetricCard
               key={metric.label}
@@ -70,13 +92,6 @@ export default async function DashboardPage() {
             />
           ))}
         </div>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--muted)]">
-          Quick actions
-        </h2>
-        <QuickActions />
       </section>
     </div>
   );

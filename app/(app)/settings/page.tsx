@@ -13,7 +13,7 @@ export default async function SettingsPage() {
     .maybeSingle();
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+    <div className="page gap-8">
       <PageHeader
         title="Settings"
         description="Costing, currency, stock rules, and install options."
@@ -21,32 +21,34 @@ export default async function SettingsPage() {
 
       <InstallPrompt />
 
-      <section className="space-y-3 border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm">
-        <div className="flex justify-between gap-4 border-b border-[var(--stroke)] pb-3">
-          <span className="text-[var(--muted)]">Costing method</span>
-          <span className="font-medium text-[var(--ink)]">
+      <div className="grid items-start gap-8 lg:grid-cols-2">
+      <div className="flex flex-col gap-8">
+      <section className="space-y-3 panel text-sm">
+        <div className="flex justify-between gap-4 border-b border-rule pb-3">
+          <span className="text-muted">Costing method</span>
+          <span className="font-medium text-ink">
             Weighted Average (WAC)
           </span>
         </div>
-        <div className="flex justify-between gap-4 border-b border-[var(--stroke)] pb-3">
-          <span className="text-[var(--muted)]">Base currency</span>
-          <span className="font-medium text-[var(--ink)]">
+        <div className="flex justify-between gap-4 border-b border-rule pb-3">
+          <span className="text-muted">Base currency</span>
+          <span className="font-medium text-ink">
             {settings?.base_currency ?? "MMK"}
           </span>
         </div>
         <div className="flex justify-between gap-4">
-          <span className="text-[var(--muted)]">Costing code</span>
-          <span className="font-medium text-[var(--ink)]">
+          <span className="text-muted">Costing code</span>
+          <span className="font-medium text-ink">
             {settings?.costing_method ?? "WEIGHTED_AVERAGE"}
           </span>
         </div>
-        <p className="pt-2 text-xs text-[var(--muted)]">
+        <p className="pt-2 text-xs text-muted">
           Details in <code>lib/domain/costing/COSTING.md</code>.
         </p>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
+        <h2 className="section-title">
           Stock rules
         </h2>
         <SettingsForm
@@ -54,15 +56,17 @@ export default async function SettingsPage() {
         />
       </section>
 
+      </div>
+      <div className="flex flex-col gap-8">
       <section className="space-y-3">
-        <h2 className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
+        <h2 className="section-title">
           Account password
         </h2>
         <ChangePasswordForm />
       </section>
 
-      <section className="space-y-2 text-sm text-[var(--muted)]">
-        <h2 className="text-xs uppercase tracking-[0.16em]">Install app</h2>
+      <section className="space-y-2 text-sm text-muted">
+        <h2 className="section-title">Install app</h2>
         <p>
           On Android Chrome: menu → <strong>Install app</strong>. On iPhone
           Safari: Share → <strong>Add to Home Screen</strong>.
@@ -72,6 +76,8 @@ export default async function SettingsPage() {
           offline notice when the network is unavailable.
         </p>
       </section>
+      </div>
+      </div>
     </div>
   );
 }

@@ -23,18 +23,18 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-full items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md border border-[var(--stroke)] bg-[var(--surface)] p-8 shadow-none">
-        <p className="font-[family-name:var(--font-display)] text-4xl tracking-[-0.02em] text-[var(--ink)]">
+    <div className="w-full max-w-sm">
+      <div>
+        <h1 className="text-ink">
           Scent Syntax
-        </p>
-        <p className="mt-2 text-sm text-[var(--muted)]">
+        </h1>
+        <p className="mt-2 text-sm text-muted">
           Sign in to continue.
         </p>
 
         <form onSubmit={onSubmit} className="mt-8 space-y-4">
           <label className="block space-y-1.5">
-            <span className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
+            <span className="label">
               Email
             </span>
             <input
@@ -43,31 +43,34 @@ export default function LoginPage() {
               required
               autoComplete="email"
               autoFocus
-              className="w-full border border-[var(--stroke)] bg-[var(--canvas)] px-3 py-2.5 text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+              className="field"
             />
           </label>
 
-          <label className="block space-y-1.5">
-            <span className="flex items-center justify-between gap-3 text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
-              Password
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor="login-password" className="label">
+                Password
+              </label>
               <Link
                 href="/forgot-password"
-                className="normal-case tracking-normal text-[var(--accent)] underline-offset-2 hover:underline"
+                className="whitespace-nowrap text-sm text-accent underline-offset-2 hover:underline"
               >
                 Forgot password?
               </Link>
-            </span>
+            </div>
             <input
+              id="login-password"
               name="password"
               type="password"
               required
               autoComplete="current-password"
-              className="w-full border border-[var(--stroke)] bg-[var(--canvas)] px-3 py-2.5 text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+              className="field"
             />
-          </label>
+          </div>
 
           {error ? (
-            <p className="text-sm text-[var(--danger)]" role="alert">
+            <p className="text-sm text-error" role="alert">
               {error}
             </p>
           ) : null}

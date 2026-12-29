@@ -44,33 +44,31 @@ export default async function ExpensesPage({ searchParams }: PageProps) {
   const total = (sumRows ?? []).reduce((s, e) => s + Number(e.amount_mmk), 0);
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="Expenses"
-        description="Operating costs — kept separate from product COGS."
+        description="Operating costs, kept separate from product COGS."
         actionHref="/expenses/new"
         actionLabel="New expense"
-      />
-
-      <div className="flex flex-wrap gap-3">
+      >
         <Link href="/expenses/pnl" className={btnSecondaryClass}>
           Profit &amp; Loss
         </Link>
-      </div>
+      </PageHeader>
 
       <Suspense fallback={null}>
         <SearchFilter placeholder="Search expenses…" showArchivedToggle={false} />
       </Suspense>
 
-      <div className="border border-[var(--stroke)] bg-[var(--surface)] px-4 py-3 text-sm">
-        <span className="text-[var(--muted)]">
+      <div className="summary">
+        <span className="text-muted">
           {q ? "Filtered total: " : "All expenses: "}
         </span>
         <span className="font-medium tabular-nums">{formatMmk(total)}</span>
       </div>
 
       {error ? (
-        <p className="text-sm text-[var(--danger)]">{error.message}</p>
+        <p className="text-sm text-error">{error.message}</p>
       ) : !expenses?.length ? (
         <EmptyState
           title="No expenses yet"
@@ -78,7 +76,7 @@ export default async function ExpensesPage({ searchParams }: PageProps) {
         />
       ) : (
         <>
-          <div className="space-y-3">
+          <div className="rows">
             {expenses.map((expense) => {
               const category =
                 asOne(expense.expense_categories as { name?: string } | null)
@@ -86,24 +84,28 @@ export default async function ExpensesPage({ searchParams }: PageProps) {
               return (
                 <div
                   key={expense.id}
-                  className="border border-[var(--stroke)] bg-[var(--surface)] p-4"
+                  className="row flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="font-medium">
-                        {expense.expense_number} · {expense.description}
+                  <div className="flex flex-1 flex-wrap items-start justify-between gap-3 sm:items-center">
+                    <div className="min-w-0">
+                      <p className="font-semibold">
+                        {expense.description}
                       </p>
-                      <p className="mt-1 text-sm text-[var(--muted)]">
-                        {expense.expense_date} · {category} ·{" "}
-                        {PAYMENT_METHOD_LABELS[expense.payment_method] ??
-                          expense.payment_method}
+                      <p className="meta mt-1 text-sm text-muted">
+                        <span>{expense.expense_number}</span>
+                        <span className="tabular-nums">{expense.expense_date}</span>
+                        <span>{category}</span>
+                        <span>
+                          {PAYMENT_METHOD_LABELS[expense.payment_method] ??
+                            expense.payment_method}
+                        </span>
                       </p>
                     </div>
-                    <p className="tabular-nums font-medium">
+                    <p className="tabular-nums font-semibold">
                       {formatMmk(Number(expense.amount_mmk))}
                     </p>
                   </div>
-                  <div className="mt-3">
+                  <div>
                     <Link
                       href={`/expenses/${expense.id}/edit`}
                       className={btnSecondaryClass}

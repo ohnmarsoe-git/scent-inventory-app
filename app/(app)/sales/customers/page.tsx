@@ -79,10 +79,10 @@ export default async function CustomersPage({ searchParams }: PageProps) {
   }
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="Customers"
-        description="Optional — walk-in sales can skip customer."
+        description="Optional. Walk-in sales can skip customer."
         actionHref="/sales/customers/new"
         actionLabel="Add customer"
         backHref="/sales"
@@ -93,7 +93,7 @@ export default async function CustomersPage({ searchParams }: PageProps) {
       </Suspense>
 
       {error ? (
-        <p className="text-sm text-[var(--danger)]">{error.message}</p>
+        <p className="text-sm text-error">{error.message}</p>
       ) : !customers?.length ? (
         <EmptyState
           title="No customers yet"
@@ -101,31 +101,40 @@ export default async function CustomersPage({ searchParams }: PageProps) {
         />
       ) : (
         <>
-          <div className="space-y-3">
+          <div className="rows">
             {customers.map((customer) => (
               <div
                 key={customer.id}
-                className="border border-[var(--stroke)] bg-[var(--surface)] p-4"
+                className="row flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <p className="font-medium">{customer.name}</p>
-                    <p className="mt-1 text-sm text-[var(--muted)]">
+                <div className="grid flex-1 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-center">
+                  <div className="min-w-0">
+                    <p className="flex flex-wrap items-center gap-2 font-semibold">
+                      {customer.name}
+                      <StatusPill active={customer.is_active} />
+                    </p>
+                    <p className="mt-1 text-sm text-muted">
                       {[customer.phone, customer.messenger_contact]
                         .filter(Boolean)
-                        .join(" · ") || "No contact"}
-                    </p>
-                    <p className="mt-2 text-sm text-[var(--muted)]">
-                      Purchases{" "}
-                      {formatMmk(purchaseByCustomer.get(customer.id) ?? 0)} ·
-                      Paid {formatMmk(paidByCustomer.get(customer.id) ?? 0)} ·
-                      Due{" "}
-                      {formatMmk(outstandingByCustomer.get(customer.id) ?? 0)}
+                        .join(", ") || "No contact"}
                     </p>
                   </div>
-                  <StatusPill active={customer.is_active} />
+                  <dl className="grid grid-cols-3 gap-3 text-sm tabular-nums">
+                    <div>
+                      <dt className="stat-label">Purchases</dt>
+                      <dd>{formatMmk(purchaseByCustomer.get(customer.id) ?? 0)}</dd>
+                    </div>
+                    <div>
+                      <dt className="stat-label">Paid</dt>
+                      <dd>{formatMmk(paidByCustomer.get(customer.id) ?? 0)}</dd>
+                    </div>
+                    <div>
+                      <dt className="stat-label">Due</dt>
+                      <dd className="font-semibold">{formatMmk(outstandingByCustomer.get(customer.id) ?? 0)}</dd>
+                    </div>
+                  </dl>
                 </div>
-                <div className="mt-4 flex gap-2">
+                <div className="flex gap-2">
                   <Link
                     href={`/sales/customers/${customer.id}/edit`}
                     className={btnSecondaryClass}

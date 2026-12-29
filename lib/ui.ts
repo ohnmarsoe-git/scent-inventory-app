@@ -2,11 +2,9 @@ import { cn, formatMmk } from "@/lib/utils";
 
 export { cn, formatMmk };
 
-export const fieldClass =
-  "w-full border border-[var(--stroke)] bg-[var(--canvas)] px-3 py-2.5 text-[var(--ink)] outline-none focus:border-[var(--accent)] disabled:opacity-60";
+export const fieldClass = "field";
 
-export const labelClass =
-  "block text-xs uppercase tracking-[0.14em] text-[var(--muted)]";
+export const labelClass = "label";
 
 export const btnPrimaryClass = "btn-primary";
 

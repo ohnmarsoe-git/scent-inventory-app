@@ -142,7 +142,7 @@ export default async function EditSalePage({ params }: PageProps) {
   const customer = asOne(sale.customers as { name?: string } | null);
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title={`Edit ${sale.sale_number}`}
         description="Change lines, item discounts, or the order discount. Stock is adjusted when you save."

@@ -56,7 +56,7 @@ export default async function ConsumablesPage({ searchParams }: PageProps) {
   );
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="Consumables"
         description="Bottles, boxes, and other materials. Margin uses the cost shown here."
@@ -71,7 +71,7 @@ export default async function ConsumablesPage({ searchParams }: PageProps) {
       </Suspense>
 
       {error ? (
-        <p className="text-sm text-[var(--danger)]">{error.message}</p>
+        <p className="text-sm text-error">{error.message}</p>
       ) : !consumables?.length ? (
         <EmptyState
           title="No consumables yet"
@@ -79,16 +79,16 @@ export default async function ConsumablesPage({ searchParams }: PageProps) {
         />
       ) : (
         <>
-          <div className="hidden overflow-hidden border border-[var(--stroke)] bg-[var(--surface)] lg:block">
+          <div className="table-wrap hidden lg:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--stroke)] text-xs uppercase tracking-[0.12em] text-[var(--muted)]">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 font-medium">Name</th>
-                  <th className="px-4 py-3 font-medium">Category</th>
-                  <th className="px-4 py-3 font-medium">Cost now</th>
-                  <th className="px-4 py-3 font-medium">On hand</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium" />
+                  <th className="px-3 py-2 font-semibold">Name</th>
+                  <th className="px-3 py-2 font-semibold">Category</th>
+                  <th className="px-3 py-2 font-semibold">Cost now</th>
+                  <th className="px-3 py-2 font-semibold">On hand</th>
+                  <th className="px-3 py-2 font-semibold">Status</th>
+                  <th className="px-3 py-2 font-semibold" />
                 </tr>
               </thead>
               <tbody>
@@ -104,22 +104,22 @@ export default async function ConsumablesPage({ searchParams }: PageProps) {
                   return (
                     <tr
                       key={item.id}
-                      className="border-b border-[var(--stroke)] last:border-0"
+                      className="border-b border-rule last:border-0"
                     >
-                      <td className="px-4 py-3 font-medium">{item.name}</td>
-                      <td className="px-4 py-3 text-[var(--muted)]">
+                      <td className="px-3 py-3 font-medium">{item.name}</td>
+                      <td className="px-3 py-3 text-muted">
                         {item.category}
                       </td>
-                      <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                      <td className="px-3 py-3 tabular-nums text-muted">
                         {formatMmk(cost)} / {item.unit}
                       </td>
-                      <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                      <td className="px-3 py-3 tabular-nums text-muted">
                         {qty == null ? "—" : qty}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         <StatusPill active={item.is_active} />
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         <div className="flex justify-end gap-2">
                           <Link
                             href={`/inventory/consumables/${item.id}/edit`}
@@ -141,7 +141,7 @@ export default async function ConsumablesPage({ searchParams }: PageProps) {
             </table>
           </div>
 
-          <div className="space-y-3 lg:hidden">
+          <div className="rows lg:hidden">
             {consumables.map((item) => {
               const onHand = stockById.get(item.id);
               const cost = liveUnitCost(
@@ -152,14 +152,14 @@ export default async function ConsumablesPage({ searchParams }: PageProps) {
               return (
               <div
                 key={item.id}
-                className="border border-[var(--stroke)] bg-[var(--surface)] p-4"
+                className="row block"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-medium">{item.name}</p>
-                    <p className="mt-1 text-sm text-[var(--muted)]">
-                      {item.category} · {formatMmk(cost)} / {item.unit}
-                      {qty == null ? "" : ` · ${qty} on hand`}
+                    <p className="mt-1 text-sm text-muted">
+                      {item.category}, {formatMmk(cost)} / {item.unit}
+                      {qty == null ? "" : `, ${qty} on hand`}
                     </p>
                   </div>
                   <StatusPill active={item.is_active} />

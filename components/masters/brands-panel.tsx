@@ -53,36 +53,37 @@ export function BrandsPanel({ brands }: Props) {
   }
 
   return (
-    <section className="border border-[var(--stroke)] bg-[var(--surface)]">
+    <section className="rounded-card bg-paper-2">
       <button
         type="button"
         className="flex w-full items-center justify-between px-4 py-3 text-left"
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
-          Brands · {brands.length}
+        <span className="text-sm font-semibold text-ink">
+          Brands ({brands.length})
         </span>
-        <span className="text-sm text-[var(--muted)]">
+        <span className="text-sm font-medium text-accent">
           {open ? "Hide" : "Manage"}
         </span>
       </button>
 
       {open ? (
-        <div className="space-y-3 border-t border-[var(--stroke)] px-4 py-4">
-          <p className="text-sm text-[var(--muted)]">
+        <div className="space-y-3 border-t border-rule px-4 py-4">
+          <p className="text-sm text-muted">
             Rename, archive, or delete brands. Delete only works when a brand
             has no perfumes.
           </p>
           {error ? (
-            <p className="text-sm text-[var(--danger)]" role="alert">
+            <p className="text-sm text-error" role="alert">
               {error}
             </p>
           ) : null}
-          <div className="space-y-2">
+          <div>
             {brands.map((brand) => (
               <div
                 key={brand.id}
-                className="flex flex-wrap items-center gap-2 border border-[var(--stroke)] bg-[var(--canvas)] px-3 py-2.5"
+                className="flex flex-wrap items-center gap-2 border-b border-rule-2 py-2.5 last:border-b-0"
               >
                 {editingId === brand.id ? (
                   <>
@@ -124,10 +125,10 @@ export function BrandsPanel({ brands }: Props) {
                   <>
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">{brand.name}</p>
-                      <p className="text-xs text-[var(--muted)]">
+                      <p className="text-xs text-muted">
                         {brand.perfume_count} perfume
                         {brand.perfume_count === 1 ? "" : "s"}
-                        {!brand.is_active ? " · archived" : ""}
+                        {!brand.is_active ? ", archived" : ""}
                       </p>
                     </div>
                     <button

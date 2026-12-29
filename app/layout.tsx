@@ -1,19 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, Newsreader } from "next/font/google";
+import { Figtree } from "next/font/google";
 
 import "./globals.css";
 
-const display = Newsreader({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  display: "swap",
-});
-
 const body = Figtree({
-  variable: "--font-body",
+  variable: "--font-face",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -43,7 +36,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#3d5a4c",
+  themeColor: "#faf6f1",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -52,17 +45,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${display.variable} ${body.variable} h-full antialiased`}
-      style={{ backgroundColor: "#eceef1" }}
-    >
-      <body
-        className={`${body.className} min-h-full`}
-        style={{ backgroundColor: "#eceef1" }}
-      >
-        {children}
-      </body>
+    <html lang="en" className={`${body.variable} h-full antialiased`}>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }

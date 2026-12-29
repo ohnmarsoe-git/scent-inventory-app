@@ -15,7 +15,6 @@ import type {
   CapExtras,
   ToolChoice,
 } from "@/lib/domain/pricing";
-import { btnPrimaryClass, btnSecondaryClass } from "@/lib/ui";
 
 type PriceListWorkspaceProps = {
   tab: "decant" | "full";
@@ -48,14 +47,14 @@ export function PriceListWorkspace({
 }: PriceListWorkspaceProps) {
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div className="flex w-fit overflow-hidden border border-[var(--stroke)] self-start">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex w-fit gap-1 self-start rounded-card bg-paper-2 p-1">
           <Link
             href="/sales/price-list"
             className={
               tab === "decant"
-                ? `${btnPrimaryClass} rounded-none`
-                : `${btnSecondaryClass} rounded-none border-0`
+                ? "chip chip-on"
+                : "chip border-transparent bg-transparent"
             }
             aria-current={tab === "decant" ? "page" : undefined}
           >
@@ -65,8 +64,8 @@ export function PriceListWorkspace({
             href="/sales/price-list?tab=full"
             className={
               tab === "full"
-                ? `${btnPrimaryClass} rounded-none`
-                : `${btnSecondaryClass} rounded-none border-0 border-l border-[var(--stroke)]`
+                ? "chip chip-on"
+                : "chip border-transparent bg-transparent"
             }
             aria-current={tab === "full" ? "page" : undefined}
           >

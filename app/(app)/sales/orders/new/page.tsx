@@ -95,7 +95,7 @@ export default async function NewSalePage() {
   });
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="New order"
         description="Add scents or a bundle set. Prices come from the market list or the set price."

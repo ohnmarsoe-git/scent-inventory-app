@@ -78,9 +78,9 @@ export function PaymentForm({ saleId, remainingAmount }: PaymentFormProps) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      <p className="text-sm text-[var(--muted)]">
+      <p className="text-sm text-muted">
         Remaining:{" "}
-        <span className="font-medium tabular-nums text-[var(--ink)]">
+        <span className="font-medium tabular-nums text-ink">
           {formatMmk(remainingAmount)}
         </span>
       </p>
@@ -95,7 +95,7 @@ export function PaymentForm({ saleId, remainingAmount }: PaymentFormProps) {
             className={fieldClass}
             {...register("amount_mmk", { valueAsNumber: true })}
           />
-          <span className="block text-xs text-[var(--muted)]">
+          <span className="block text-xs text-muted">
             What the customer paid toward this sale.
           </span>
         </label>
@@ -108,7 +108,7 @@ export function PaymentForm({ saleId, remainingAmount }: PaymentFormProps) {
             className={fieldClass}
             {...register("fee_mmk", { valueAsNumber: true })}
           />
-          <span className="block text-xs text-[var(--muted)]">
+          <span className="block text-xs text-muted">
             KBZ / bank / card fee. Actual = amount − fee.
           </span>
         </label>
@@ -131,26 +131,28 @@ export function PaymentForm({ saleId, remainingAmount }: PaymentFormProps) {
           <input className={fieldClass} {...register("notes")} />
         </label>
       </div>
-      <p className="text-sm tabular-nums text-[var(--muted)]">
+      <p className="text-sm tabular-nums text-muted">
         Actual money received:{" "}
-        <span className="font-medium text-[var(--ink)]">{formatMmk(actual)}</span>
+        <span className="font-medium text-ink">{formatMmk(actual)}</span>
       </p>
       <input type="hidden" {...register("sale_id")} />
       {serverError ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {serverError}
         </p>
       ) : null}
-      <button type="submit" className={btnPrimaryClass} disabled={pending}>
-        {pending ? "Saving…" : "Record payment"}
-      </button>
-      <button
-        type="button"
-        className={`${btnSecondaryClass} ml-2`}
-        onClick={() => router.refresh()}
-      >
-        Reset
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" className={btnPrimaryClass} disabled={pending}>
+          {pending ? "Saving…" : "Record payment"}
+        </button>
+        <button
+          type="button"
+          className={btnSecondaryClass}
+          onClick={() => router.refresh()}
+        >
+          Reset
+        </button>
+      </div>
     </form>
   );
 }

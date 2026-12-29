@@ -1,3 +1,4 @@
+import { MetricCard } from "@/components/dashboard/metric-card";
 import { ExportLink } from "@/components/reports/export-link";
 import { PeriodFilter } from "@/components/reports/period-filter";
 import { PageHeader } from "@/components/ui/page-header";
@@ -28,15 +29,15 @@ export default async function ProfitLossPage({ searchParams }: PageProps) {
   }).toString();
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+    <div className="page">
       <PageHeader
         title="Profit & Loss"
-        description={`${summary.range.label} · Revenue − COGS − testers − payment fees − operating expenses`}
+        description={`${summary.range.label}: Revenue − COGS − testers − payment fees − operating expenses`}
         backHref="/expenses"
         backLabel="Expenses"
-      />
-
-      <ExportLink href={`/api/export/pnl?${exportQs}`} />
+      >
+        <ExportLink href={`/api/export/pnl?${exportQs}`} />
+      </PageHeader>
 
       <PeriodFilter
         basePath="/expenses/pnl"
@@ -45,7 +46,8 @@ export default async function ProfitLossPage({ searchParams }: PageProps) {
         to={params.to ?? summary.range.to}
       />
 
-      <section className="space-y-0 border border-[var(--stroke)] bg-[var(--surface)] text-sm">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <section className="border-t border-ink text-sm">
         <PnlRow label="Revenue (sales)" value={summary.revenue} />
         <PnlRow label="− COGS" value={summary.cogs} />
         <PnlRow label="Gross profit" value={summary.grossProfit} emphasize />
@@ -55,54 +57,34 @@ export default async function ProfitLossPage({ searchParams }: PageProps) {
         <PnlRow label="Net profit" value={summary.netProfit} emphasize last />
       </section>
 
-      <section className="grid gap-3 sm:grid-cols-3">
-        <div className="border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm">
-          <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
-            Collected (customer paid)
-          </p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-2xl tabular-nums">
-            {formatMmk(summary.collected)}
-          </p>
-        </div>
-        <div className="border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm">
-          <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
-            Actual money (after fees)
-          </p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-2xl tabular-nums">
-            {formatMmk(summary.collectedNet)}
-          </p>
-          {summary.paymentFees > 0 ? (
-            <p className="mt-1 text-xs tabular-nums text-[var(--muted)]">
-              Fees −{formatMmk(summary.paymentFees)}
-            </p>
-          ) : null}
-        </div>
-        <div className="border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm">
-          <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
-            Outstanding (all open)
-          </p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-2xl tabular-nums">
-            {formatMmk(summary.outstanding)}
-          </p>
-        </div>
+      <section className="border-t border-ink">
+        <MetricCard label="Collected (customer paid)" value={summary.collected} variant="row" />
+        <MetricCard
+          label="Actual money (after fees)"
+          value={summary.collectedNet}
+          hint={summary.paymentFees > 0 ? `Fees −${formatMmk(summary.paymentFees)}` : undefined}
+          variant="row"
+        />
+        <MetricCard label="Outstanding (all open)" value={summary.outstanding} variant="row" />
       </section>
+      </div>
 
       <section className="space-y-3">
-        <h2 className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
+        <h2 className="section-title">
           Expenses by category
         </h2>
         {!summary.expenseByCategory.length ? (
-          <p className="text-sm text-[var(--muted)]">No expenses in this period.</p>
+          <p className="text-sm text-muted">No expenses in this period.</p>
         ) : (
-          <div className="space-y-2">
+          <div className="rows">
             {summary.expenseByCategory.map((row) => (
               <div
                 key={row.name}
-                className="flex items-center justify-between border border-[var(--stroke)] bg-[var(--surface)] px-4 py-3 text-sm"
+                className="flex items-center justify-between gap-4 border-b border-rule py-3 text-sm"
               >
                 <span>
                   {row.name}{" "}
-                  <span className="text-[var(--muted)]">
+                  <span className="text-muted">
                     ({row.percent.toFixed(0)}%)
                   </span>
                 </span>
@@ -129,15 +111,21 @@ function PnlRow({
 }) {
   return (
     <div
-      className={`flex items-center justify-between px-4 py-3 ${
-        last ? "" : "border-b border-[var(--stroke)]"
-      } ${emphasize ? "bg-[var(--surface-2)]" : ""}`}
+      className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 ${
+        last ? "border-y border-ink py-4" : "border-b border-rule py-2.5"
+      } ${emphasize ? "bg-paper-2" : ""}`}
     >
-      <span className={emphasize ? "font-medium" : "text-[var(--muted)]"}>
+      <span className={emphasize ? "font-semibold" : "text-ink-2"}>
         {label}
       </span>
       <span
-        className={`tabular-nums ${emphasize ? "font-medium text-[var(--ink)]" : ""}`}
+        className={`ml-auto tabular-nums ${
+          last
+            ? `text-2xl font-semibold leading-tight tracking-display sm:text-3xl ${value < 0 ? "text-error" : "text-ink"}`
+            : emphasize
+              ? "font-semibold text-ink"
+              : ""
+        }`}
       >
         {formatMmk(value)}
       </span>

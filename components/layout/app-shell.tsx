@@ -13,14 +13,20 @@ type AppShellProps = {
 
 export function AppShell({ children, userEmail }: AppShellProps) {
   return (
-    <div className="flex min-h-full bg-[var(--canvas)] text-[var(--ink)]">
+    <div className="flex min-h-full bg-paper text-ink">
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
       <ServiceWorkerRegister />
       <NavigationProgress />
       <Sidebar />
       <NavMenuProvider>
-        <div className="flex min-h-full min-w-0 flex-1 flex-col">
+        <div className="flex min-h-full min-w-0 flex-1 flex-col lg:pl-[var(--sidebar-w)]">
           <AppHeader userEmail={userEmail} />
-          <main className="flex-1 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 md:px-6 md:pb-10 lg:px-8">
+          <main
+            id="main"
+            className="flex-1 px-[var(--gutter)] pb-[calc(8rem+env(safe-area-inset-bottom))] pt-6 md:pb-24 lg:pb-12 lg:pt-8"
+          >
             {children}
           </main>
           <MobileFab />

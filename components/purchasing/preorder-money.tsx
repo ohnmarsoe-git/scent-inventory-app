@@ -10,7 +10,7 @@ export async function PreorderMoney() {
 
   if (error) {
     return (
-      <p className="text-sm text-[var(--danger)]">
+      <p className="text-sm text-error">
         {error.message}. If the deposit column is missing, run{" "}
         <code>20260919140000_po_deposit.sql</code> in Supabase.
       </p>
@@ -26,18 +26,18 @@ export async function PreorderMoney() {
   );
 
   return (
-    <div className="grid gap-3 border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm sm:grid-cols-2">
+    <div className="grid gap-5 rounded-card bg-paper-2 p-5 text-sm sm:grid-cols-2">
       <div>
-        <p className="text-[var(--muted)]">Invested in pre-orders</p>
-        <p className="mt-1 font-medium tabular-nums">{formatMmk(money.invested)}</p>
-        <p className="mt-1 text-xs text-[var(--muted)]">
+        <p className="text-muted">Invested in pre-orders</p>
+        <p className="stat-value mt-1">{formatMmk(money.invested)}</p>
+        <p className="mt-1 text-xs text-muted">
           Already paid on bottles that have not arrived. Not an expense.
         </p>
       </div>
       <div>
-        <p className="text-[var(--muted)]">Still to pay</p>
-        <p className="mt-1 font-medium tabular-nums">{formatMmk(money.left)}</p>
-        <p className="mt-1 text-xs text-[var(--muted)]">
+        <p className="text-muted">Still to pay</p>
+        <p className="stat-value mt-1">{formatMmk(money.left)}</p>
+        <p className="mt-1 text-xs text-muted">
           Balance due on open orders, including pay-on-arrival.
         </p>
       </div>

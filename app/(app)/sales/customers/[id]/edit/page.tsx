@@ -20,7 +20,7 @@ export default async function EditCustomerPage({ params }: PageProps) {
   if (!customer) notFound();
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="page page-narrow">
       <PageHeader
         title="Edit customer"
         description={customer.name}

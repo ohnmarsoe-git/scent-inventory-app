@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
+import { BrandMark } from "@/components/layout/brand-logo";
 import { NavTree } from "@/components/layout/nav-tree";
 import { btnSecondaryClass } from "@/lib/ui";
 
@@ -35,25 +36,26 @@ export function NavDrawer({ open, onClose }: NavDrawerProps) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-[var(--z-modal)] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
       <button
         type="button"
-        className="absolute inset-0 bg-[var(--ink)]/45"
+        className="absolute inset-0 bg-ink/45"
         aria-label="Close menu"
         onClick={onClose}
       />
       <aside
         id="app-nav-drawer"
-        className="absolute inset-y-0 left-0 flex w-[min(20rem,88vw)] flex-col border-r border-[var(--stroke)] bg-[var(--surface)] shadow-[8px_0_32px_rgba(20,22,26,0.12)] md:w-80"
+        className="absolute inset-y-0 left-0 flex w-[min(20rem,88vw)] flex-col bg-paper-2 shadow-float md:w-80"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--stroke)] px-5 py-5 pt-[max(1.25rem,env(safe-area-inset-top))]">
-          <div>
-            <p className="font-[family-name:var(--font-display)] text-2xl tracking-[-0.02em] text-[var(--ink)]">
-              Scent Syntax
-            </p>
-            <p className="mt-1 text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">
-              Menu
-            </p>
+        <div className="flex items-center justify-between gap-3 px-4 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
+          <div className="flex min-w-0 items-center gap-3">
+            <BrandMark />
+            <div className="min-w-0">
+              <p className="font-semibold leading-tight tracking-display text-ink">
+                Scent Syntax
+              </p>
+              <p className="text-xs text-muted">Menu</p>
+            </div>
           </div>
           <button type="button" className={btnSecondaryClass} onClick={onClose}>
             Close

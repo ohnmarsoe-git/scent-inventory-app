@@ -30,14 +30,14 @@ export function LeftMlMargin({ price, cost }: { price: number; cost: number }) {
       className={cn(
         "block text-sm tabular-nums",
         health === "ok"
-          ? "text-[var(--success)]"
+          ? "text-success"
           : health === "high"
-            ? "text-[var(--ink-soft)]"
-            : "text-[var(--danger)]",
+            ? "text-ink-2"
+            : "text-error",
       )}
     >
       {formatMargin(leftMlMargin(price, cost))}
-      {note ? <span className="ml-1.5 text-[11px]">{note}</span> : null}
+      {note ? <span className="ml-1.5 text-xs">{note}</span> : null}
     </span>
   );
 }
@@ -91,9 +91,9 @@ export function LeftMlSettings({
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-[var(--muted)]">
+      <p className="text-xs text-muted">
         Left ml price = (liquid cost + the items below + original bottle charge)
-        with a {LEFT_ML_MIN_MARGIN}–{LEFT_ML_MAX_MARGIN}% margin.
+        with a {LEFT_ML_MIN_MARGIN} to {LEFT_ML_MAX_MARGIN}% margin.
       </p>
       {choices.length ? (
         <ul className="grid gap-2 sm:grid-cols-2">
@@ -104,7 +104,7 @@ export function LeftMlSettings({
             return (
               <li
                 key={choice.id}
-                className="flex min-h-11 items-center gap-2 border border-[var(--stroke)] bg-[var(--canvas)] px-3 py-1.5 text-sm"
+                className="flex min-h-11 items-center gap-2 border-b border-rule-2 py-1.5 text-sm"
               >
                 <label className="flex min-w-0 flex-1 items-center gap-2">
                   {editable ? (
@@ -116,7 +116,7 @@ export function LeftMlSettings({
                     />
                   ) : null}
                   <span className="truncate">{choice.name}</span>
-                  <span className="shrink-0 tabular-nums text-[var(--muted)]">
+                  <span className="shrink-0 tabular-nums text-muted">
                     {formatMmk(choice.unitCost)}
                     {isLabourItem(choice.name) ? "/hr" : ""}
                   </span>
@@ -129,16 +129,16 @@ export function LeftMlSettings({
                         min="0"
                         step="0.25"
                         aria-label={`${choice.name} ${isLabourItem(choice.name) ? "hours" : "quantity"}`}
-                        className="w-16 border border-[var(--stroke)] bg-[var(--surface)] px-1.5 py-1 tabular-nums outline-none focus:border-[var(--accent)]"
+                        className="w-16 field px-2 tabular-nums"
                         value={quantity || ""}
                         onChange={(e) =>
                           setItem(choice.id, Math.max(0, Number(e.target.value) || 0))
                         }
                       />
-                      <span className="text-xs text-[var(--muted)]">{unit}</span>
+                      <span className="text-xs text-muted">{unit}</span>
                     </span>
                   ) : (
-                    <span className="shrink-0 text-xs tabular-nums text-[var(--muted)]">
+                    <span className="shrink-0 text-xs tabular-nums text-muted">
                       {quantity} {unit}
                     </span>
                   )
@@ -148,7 +148,7 @@ export function LeftMlSettings({
           })}
         </ul>
       ) : (
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-muted">
           Add Box, Bubble wrap, and Labour hours under Consumables to include them.
         </p>
       )}
@@ -157,7 +157,7 @@ export function LeftMlSettings({
       </p>
       <div className="grid gap-3 sm:grid-cols-2 lg:max-w-xl">
         <label className="block space-y-1">
-          <span className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+          <span className="stat-label">
             Original bottle charge
           </span>
           {editable ? (
@@ -178,7 +178,7 @@ export function LeftMlSettings({
           )}
         </label>
         <label className="block space-y-1">
-          <span className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+          <span className="stat-label">
             Target margin
           </span>
           {editable ? (

@@ -45,7 +45,7 @@ const ENTITIES: Array<{ value: ImportEntity; label: string; hint: string }> = [
   {
     value: "perfume_liquid",
     label: "Opening perfume liquid",
-    hint: "Columns: brand, perfume, quantity_ml, unit_cost_mmk, notes — adds ml via WAC",
+    hint: "Columns: brand, perfume, quantity_ml, unit_cost_mmk, notes (adds ml via WAC)",
   },
 ];
 
@@ -132,9 +132,9 @@ export function ImportWizard() {
             ))}
           </select>
         </label>
-        <p className="text-sm text-[var(--muted)]">{entityMeta.hint}</p>
-        <p className="text-sm text-[var(--muted)]">
-          Historical sales are not imported via CSV — create them in Sales so
+        <p className="text-sm text-muted">{entityMeta.hint}</p>
+        <p className="text-sm text-muted">
+          Historical sales are not imported via CSV. Create them in Sales so
           stock and COGS stay correct. Excel/Sheets: export as CSV (UTF-8).
         </p>
       </div>
@@ -144,7 +144,7 @@ export function ImportWizard() {
         <input
           type="file"
           accept=".csv,text/csv"
-          className="block w-full text-sm"
+          className="block w-full text-sm file:mr-3 file:cursor-pointer file:rounded-control file:border file:border-rule-2 file:bg-paper file:px-3 file:py-2 file:text-sm file:font-semibold file:text-ink"
           onChange={(e) => onFile(e.target.files?.[0] ?? null)}
         />
       </label>
@@ -181,46 +181,46 @@ export function ImportWizard() {
       </div>
 
       {error ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {error}
         </p>
       ) : null}
       {message ? (
-        <p className="text-sm text-[var(--ink)]" role="status">
+        <p className="text-sm text-ink" role="status">
           {message}
         </p>
       ) : null}
 
       {preview ? (
         <div className="space-y-3">
-          <p className="text-sm text-[var(--muted)]">
-            {preview.validCount} valid · {preview.errorCount} invalid
+          <p className="text-sm text-muted">
+            {preview.validCount} valid, {preview.errorCount} invalid
           </p>
-          <div className="max-h-80 space-y-2 overflow-y-auto">
+          <div className="rows max-h-80 overflow-y-auto">
             {preview.rows.map((row) => (
               <div
                 key={row.index}
-                className={`border px-3 py-2 text-xs ${
+                className={`border-b px-3 py-2 text-xs ${
                   row.ok
-                    ? "border-[var(--stroke)] bg-[var(--surface)]"
-                    : "border-[var(--danger)]/40 bg-[var(--surface)]"
+                    ? "border-rule"
+                    : "border-error bg-paper-2"
                 }`}
               >
                 <p className="font-medium">
                   Row {row.index + 2}{" "}
                   {row.ok ? (
-                    <span className="text-[var(--muted)]">OK</span>
+                    <span className="text-muted">OK</span>
                   ) : (
-                    <span className="text-[var(--danger)]">{row.error}</span>
+                    <span className="text-error">{row.error}</span>
                   )}
                   {row.duplicate && row.ok ? (
-                    <span className="text-[var(--muted)]"> · note</span>
+                    <span className="text-muted">, note</span>
                   ) : null}
                 </p>
-                <p className="mt-1 truncate text-[var(--muted)]">
+                <p className="mt-1 truncate text-muted">
                   {Object.entries(row.data)
                     .map(([k, v]) => `${k}=${v}`)
-                    .join(" · ")}
+                    .join(", ")}
                 </p>
               </div>
             ))}

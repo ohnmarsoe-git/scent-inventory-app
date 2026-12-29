@@ -55,21 +55,19 @@ export default async function SalesReportPage({ searchParams }: PageProps) {
   }).toString();
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="Sales report"
         description={
           q
-            ? `${report.range.label} · filtered by “${q}” · ${totalRows} sales · ${formatMl(mlSold)} sold`
-            : `${report.range.label} · ${totalRows} sales · ${formatMl(mlSold)} sold`
+            ? `${report.range.label}, filtered by “${q}”, ${totalRows} sales, ${formatMl(mlSold)} sold`
+            : `${report.range.label}, ${totalRows} sales, ${formatMl(mlSold)} sold`
         }
         backHref="/reports"
         backLabel="Reports"
-      />
-
-      <div className="flex flex-wrap gap-3">
+      >
         <ExportLink href={`/api/export/sales?${exportQs}`} />
-      </div>
+      </PageHeader>
 
       <Suspense fallback={null}>
         <SearchFilter
@@ -86,7 +84,7 @@ export default async function SalesReportPage({ searchParams }: PageProps) {
         keepParams={{ q: q || undefined }}
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="stats">
         <Stat label="Revenue" value={formatMmk(revenue)} />
         <Stat label="Quantity" value={quantity.toLocaleString()} />
         <Stat label="ml sold" value={formatMl(mlSold)} />
@@ -105,49 +103,49 @@ export default async function SalesReportPage({ searchParams }: PageProps) {
         />
       ) : (
         <>
-          <div className="hidden overflow-x-auto border border-[var(--stroke)] bg-[var(--surface)] md:block">
+          <div className="table-wrap hidden md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--stroke)] text-xs uppercase tracking-[0.12em] text-[var(--muted)]">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 font-medium">Sale</th>
-                  <th className="px-4 py-3 font-medium">Customer</th>
-                  <th className="px-4 py-3 font-medium">Item</th>
-                  <th className="px-4 py-3 font-medium">ml sold</th>
-                  <th className="px-4 py-3 font-medium">Qty</th>
-                  <th className="px-4 py-3 font-medium">Revenue</th>
-                  <th className="px-4 py-3 font-medium">COGS</th>
-                  <th className="px-4 py-3 font-medium">Profit</th>
+                  <th className="px-3 py-2 font-semibold">Sale</th>
+                  <th className="px-3 py-2 font-semibold">Customer</th>
+                  <th className="px-3 py-2 font-semibold">Item</th>
+                  <th className="px-3 py-2 font-semibold">ml sold</th>
+                  <th className="px-3 py-2 font-semibold">Qty</th>
+                  <th className="px-3 py-2 font-semibold">Revenue</th>
+                  <th className="px-3 py-2 font-semibold">COGS</th>
+                  <th className="px-3 py-2 font-semibold">Profit</th>
                 </tr>
               </thead>
               <tbody>
                 {lines.map((row) => (
                   <tr
                     key={row.sale_number}
-                    className="border-b border-[var(--stroke)] last:border-0"
+                    className="border-b border-rule last:border-0"
                   >
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <span className="font-medium">{row.sale_number}</span>
-                      <span className="ml-2 text-[var(--muted)]">
+                      <span className="ml-2 text-muted">
                         {row.sale_date}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-[var(--muted)]">
+                    <td className="px-3 py-3 text-muted">
                       {row.customer}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <ItemList items={row.items} />
                     </td>
-                    <td className="px-4 py-3 tabular-nums">
+                    <td className="px-3 py-3 tabular-nums">
                       <MlList items={row.items} />
                     </td>
-                    <td className="px-4 py-3 tabular-nums">{row.quantity}</td>
-                    <td className="px-4 py-3 tabular-nums">
+                    <td className="px-3 py-3 tabular-nums">{row.quantity}</td>
+                    <td className="px-3 py-3 tabular-nums">
                       {formatMmk(row.revenue)}
                     </td>
-                    <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                    <td className="px-3 py-3 tabular-nums text-muted">
                       {formatMmk(row.cogs)}
                     </td>
-                    <td className="px-4 py-3 tabular-nums">
+                    <td className="px-3 py-3 tabular-nums">
                       {formatMmk(row.gross_profit)}
                     </td>
                   </tr>
@@ -156,29 +154,28 @@ export default async function SalesReportPage({ searchParams }: PageProps) {
             </table>
           </div>
 
-          <div className="space-y-3 md:hidden">
+          <div className="rows md:hidden">
             {lines.map((row) => (
               <div
                 key={row.sale_number}
-                className="border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm"
+                className="row block text-sm"
               >
                 <p className="font-medium">
-                  {row.sale_number} · {row.sale_date}
+                  {row.sale_number}, {row.sale_date}
                 </p>
-                <p className="mt-1 text-[var(--muted)]">{row.customer}</p>
+                <p className="mt-1 text-muted">{row.customer}</p>
                 <ul className="mt-2 space-y-1">
                   {row.items.map((item, index) => (
                     <li key={`${item.name}-${index}`}>
                       {item.name}
-                      <span className="text-[var(--muted)]">
-                        {" "}
-                        · {formatMl(item.mlSold)}
+                      <span className="ml-2 text-muted">
+                        {formatMl(item.mlSold)}
                       </span>
                     </li>
                   ))}
                 </ul>
                 <p className="mt-2 tabular-nums">
-                  {formatMmk(row.revenue)} · Profit {formatMmk(row.gross_profit)}
+                  {formatMmk(row.revenue)}, Profit {formatMmk(row.gross_profit)}
                 </p>
               </div>
             ))}
@@ -202,7 +199,7 @@ function ItemList({
 }: {
   items: Array<{ name: string; mlSold: number }>;
 }) {
-  if (!items.length) return <span className="text-[var(--muted)]">—</span>;
+  if (!items.length) return <span className="text-muted">None</span>;
   return (
     <div className="space-y-1">
       {items.map((item, index) => (
@@ -219,7 +216,7 @@ function MlList({
 }: {
   items: Array<{ name: string; mlSold: number }>;
 }) {
-  if (!items.length) return <span className="text-[var(--muted)]">—</span>;
+  if (!items.length) return <span className="text-muted">None</span>;
   return (
     <div className="space-y-1">
       {items.map((item, index) => (
@@ -231,11 +228,11 @@ function MlList({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border border-[var(--stroke)] bg-[var(--surface)] p-4">
-      <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
+    <div>
+      <p className="stat-label">
         {label}
       </p>
-      <p className="mt-2 font-[family-name:var(--font-display)] text-xl tabular-nums">
+      <p className="stat-value mt-1">
         {value}
       </p>
     </div>

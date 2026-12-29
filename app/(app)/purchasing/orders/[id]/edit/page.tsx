@@ -53,10 +53,10 @@ export default async function EditPurchaseOrderPage({ params }: PageProps) {
   });
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="page page-narrow">
       <PageHeader
         title={`Edit ${order.po_number}`}
-        description="Draft only — totals recalculate on save."
+        description="Draft only. Totals recalculate on save."
         backHref={`/purchasing/orders/${id}`}
         backLabel="Back to PO"
       />

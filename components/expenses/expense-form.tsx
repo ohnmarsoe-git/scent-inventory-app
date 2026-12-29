@@ -82,14 +82,14 @@ export function ExpenseForm({
 
   if (categories.length === 0) {
     return (
-      <p className="text-sm text-[var(--danger)]">
+      <p className="text-sm text-error">
         No expense categories found. Re-run the initial schema migration.
       </p>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="mx-auto max-w-xl space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="max-w-xl space-y-5">
       <label className="block space-y-1.5">
         <span className={labelClass}>Date</span>
         <input type="date" className={fieldClass} {...register("expense_date")} />
@@ -140,7 +140,7 @@ export function ExpenseForm({
       <label className="block space-y-1.5">
         <span className={labelClass}>Related purchase (optional)</span>
         <select className={fieldClass} {...register("related_purchase_order_id")}>
-          <option value="">— None —</option>
+          <option value="">None</option>
           {purchaseOrders.map((po) => (
             <option key={po.id} value={po.id}>
               {po.name}
@@ -155,12 +155,12 @@ export function ExpenseForm({
       </label>
 
       {serverError ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {serverError}
         </p>
       ) : null}
 
-      <div className="flex flex-wrap gap-3">
+      <div className="form-actions">
         <button type="submit" disabled={isSubmitting} className={btnPrimaryClass}>
           {isSubmitting
             ? "Saving…"

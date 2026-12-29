@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { PageHeader } from "@/components/ui/page-header";
-import { btnPrimaryClass, btnSecondaryClass } from "@/lib/ui";
+import { btnSecondaryClass } from "@/lib/ui";
 
 const reports = [
   {
@@ -33,14 +33,14 @@ const reports = [
 
 export default function ReportsHubPage() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+    <div className="page">
       <PageHeader
         title="Reports"
         description="Sales, product profit, expenses, inventory, and purchases."
       />
 
       <div className="flex flex-wrap gap-3">
-        <Link href="/reports/import" className={btnPrimaryClass}>
+        <Link href="/reports/import" className={btnSecondaryClass}>
           Import CSV
         </Link>
         <Link href="/expenses/pnl" className={btnSecondaryClass}>
@@ -48,15 +48,15 @@ export default function ReportsHubPage() {
         </Link>
       </div>
 
-      <div className="space-y-3">
+      <div className="hub">
         {reports.map((report) => (
           <Link
             key={report.href}
             href={report.href}
-            className="block border border-[var(--stroke)] bg-[var(--surface)] p-4 transition hover:border-[var(--ink)]"
+            className="hub-link"
           >
-            <p className="font-medium text-[var(--ink)]">{report.title}</p>
-            <p className="mt-1 text-sm text-[var(--muted)]">
+            <p className="font-semibold text-ink">{report.title}</p>
+            <p className="mt-1 text-sm text-muted">
               {report.description}
             </p>
           </Link>

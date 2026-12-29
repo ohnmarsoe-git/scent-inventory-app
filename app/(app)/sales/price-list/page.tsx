@@ -154,7 +154,7 @@ export default async function PriceListPage({ searchParams }: PageProps) {
   }
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="Price list"
         description={
@@ -169,13 +169,13 @@ export default async function PriceListPage({ searchParams }: PageProps) {
       />
 
       {!genderAvailable ? (
-        <p className="border border-[var(--stroke)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--muted)]">
+        <p className="summary text-muted">
           {PERFUME_GENDER_MIGRATION_HINT}
         </p>
       ) : null}
 
       {perfumeError || error || costError || !costSetup || !leftMl ? (
-        <p className="text-sm text-[var(--danger)]">
+        <p className="text-sm text-error">
           {perfumeError?.message || error?.message || costError}
         </p>
       ) : (

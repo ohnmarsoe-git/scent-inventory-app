@@ -1,4 +1,4 @@
-import { btnPrimaryClass, btnSecondaryClass } from "@/lib/ui";
+import { btnSecondaryClass } from "@/lib/ui";
 
 type PriceListExportLinksProps = {
   tab: "decant" | "full";
@@ -15,17 +15,17 @@ export function PriceListExportLinks({ tab }: PriceListExportLinksProps) {
   })}`;
 
   return (
-    <div className="flex flex-col gap-2 sm:items-end">
+    <div className="flex flex-col gap-2 lg:items-end">
       <div className="flex flex-wrap items-center gap-2">
-        <a href={excelHref} className={btnPrimaryClass}>
+        <a href={excelHref} className={btnSecondaryClass}>
           Download Excel
         </a>
         <a href={pdfHref} className={btnSecondaryClass}>
           Download PDF
         </a>
       </div>
-      <p className="text-xs text-[var(--muted)]">
-        Customer price list — Women / Unisex / Men, sell prices only (no %).
+      <p className="max-w-[60ch] text-xs text-muted lg:text-right">
+        Customer price list: Women / Unisex / Men, sell prices only (no %).
         Exports include the logo and are valid for 7 days.
       </p>
     </div>

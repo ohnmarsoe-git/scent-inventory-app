@@ -26,7 +26,7 @@ export default async function DecantDetailPage({ params }: PageProps) {
   const items = Array.isArray(decant.decant_items) ? decant.decant_items : [];
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+    <div className="page">
       <PageHeader
         title={decant.decant_number}
         description={perfumeLabel(decant.perfumes)}
@@ -34,43 +34,44 @@ export default async function DecantDetailPage({ params }: PageProps) {
         backLabel="Decants"
       />
 
-      <section className="grid gap-3 border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm sm:grid-cols-2">
+      <section className="grid grid-cols-2 gap-4 panel text-sm lg:grid-cols-4">
         <div>
-          <p className="text-[var(--muted)]">Liquid used</p>
+          <p className="text-muted">Liquid used</p>
           <p className="mt-1 tabular-nums font-medium">
             {Number(decant.liquid_ml_used)} ml
           </p>
         </div>
         <div>
-          <p className="text-[var(--muted)]">Liquid cost / ml</p>
+          <p className="text-muted">Liquid cost / ml</p>
           <p className="mt-1 tabular-nums">
             {formatMmk(Number(decant.liquid_unit_cost_mmk))}
           </p>
         </div>
         <div>
-          <p className="text-[var(--muted)]">Liquid total cost</p>
+          <p className="text-muted">Liquid total cost</p>
           <p className="mt-1 tabular-nums font-medium">
             {formatMmk(Number(decant.liquid_total_cost_mmk))}
           </p>
         </div>
         <div>
-          <p className="text-[var(--muted)]">Created</p>
+          <p className="text-muted">Created</p>
           <p className="mt-1">
             {new Date(decant.created_at).toLocaleString()}
           </p>
         </div>
         {decant.notes ? (
-          <div className="sm:col-span-2">
-            <p className="text-[var(--muted)]">Notes</p>
+          <div className="col-span-full">
+            <p className="text-muted">Notes</p>
             <p className="mt-1">{decant.notes}</p>
           </div>
         ) : null}
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
+        <h2 className="section-title">
           Outputs
         </h2>
+        <div className="rows">
         {items.map(
           (item: {
             id: string;
@@ -88,28 +89,31 @@ export default async function DecantDetailPage({ params }: PageProps) {
             return (
               <div
                 key={item.id}
-                className="border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm"
+                className="row block text-sm"
               >
                 <p className="font-medium">
                   {Number(item.size_ml)} ml × {Number(item.quantity)} units
                 </p>
-                <p className="mt-2 text-[var(--muted)]">
-                  Perfume cost {formatMmk(Number(item.perfume_cost_mmk))} ·
-                  Packaging {formatMmk(Number(item.packaging_cost_mmk))}
+                <p className="meta mt-2 tabular-nums text-muted">
+                  <span>Perfume cost {formatMmk(Number(item.perfume_cost_mmk))}</span>
+                  <span>Packaging {formatMmk(Number(item.packaging_cost_mmk))}</span>
                 </p>
-                <p className="mt-1">
-                  Unit COGS{" "}
-                  <span className="tabular-nums font-medium">
-                    {formatMmk(Number(item.unit_cogs_mmk))}
+                <p className="meta mt-1">
+                  <span>
+                    Unit COGS{" "}
+                    <span className="tabular-nums font-medium">
+                      {formatMmk(Number(item.unit_cogs_mmk))}
+                    </span>
                   </span>
-                  <span className="mx-2 text-[var(--stroke)]">·</span>
-                  Total{" "}
-                  <span className="tabular-nums font-medium">
-                    {formatMmk(Number(item.total_cogs_mmk))}
+                  <span>
+                    Total{" "}
+                    <span className="tabular-nums font-medium">
+                      {formatMmk(Number(item.total_cogs_mmk))}
+                    </span>
                   </span>
                 </p>
                 {usages.length > 0 ? (
-                  <ul className="mt-3 space-y-1 text-[var(--muted)]">
+                  <ul className="mt-3 space-y-1 text-muted">
                     {usages.map(
                       (u: {
                         id: string;
@@ -122,7 +126,7 @@ export default async function DecantDetailPage({ params }: PageProps) {
                             ?.name ?? "Consumable";
                         return (
                           <li key={u.id}>
-                            {name}: {Number(u.quantity)} ·{" "}
+                            {name}: {Number(u.quantity)},{" "}
                             {formatMmk(Number(u.total_cost_mmk))}
                           </li>
                         );
@@ -134,6 +138,7 @@ export default async function DecantDetailPage({ params }: PageProps) {
             );
           },
         )}
+        </div>
       </section>
     </div>
   );

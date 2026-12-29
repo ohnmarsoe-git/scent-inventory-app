@@ -12,7 +12,7 @@ export function SignOutButton() {
       type="button"
       onClick={() => startTransition(() => signOut())}
       disabled={pending}
-      className="rounded-md border border-[var(--stroke)] px-3 py-1.5 text-sm text-[var(--ink-soft)] transition hover:border-[var(--ink)] hover:text-[var(--ink)] disabled:opacity-60"
+      className="btn-secondary px-3"
     >
       {pending ? "Signing out…" : "Sign out"}
     </button>

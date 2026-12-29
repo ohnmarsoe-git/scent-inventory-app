@@ -30,7 +30,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
   const total = count ?? 0;
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="Payments"
         description="Customer payments and actual money after KBZ / bank fees."
@@ -39,7 +39,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
       />
 
       {error ? (
-        <p className="text-sm text-[var(--danger)]">{error.message}</p>
+        <p className="text-sm text-error">{error.message}</p>
       ) : !payments?.length ? (
         <EmptyState
           title="No payments yet"
@@ -47,7 +47,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
         />
       ) : (
         <>
-        <div className="space-y-3">
+        <div className="rows">
           {payments.map((payment) => {
             const sale = asOne(
               payment.sales as { id?: string; sale_number?: string } | null,
@@ -64,31 +64,37 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
             return (
               <div
                 key={payment.id}
-                className="border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm"
+                className="row block text-sm"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <p className="font-medium">
-                      {payment.payment_number} · {formatMmk(amount)}
-                      {fee > 0 ? (
-                        <span className="ml-2 font-normal text-[var(--muted)]">
-                          fee −{formatMmk(fee)} · actual {formatMmk(actual)}
-                        </span>
+                  <div className="min-w-0">
+                    <p className="flex flex-wrap items-center gap-x-3 font-semibold">
+                      {payment.payment_number}
+                      {sale?.id ? (
+                        <Link
+                          href={`/sales/orders/${sale.id}`}
+                          className="font-medium text-accent underline"
+                        >
+                          {sale.sale_number}
+                        </Link>
                       ) : null}
                     </p>
-                    <p className="mt-1 text-[var(--muted)]">
-                      {payment.payment_date} ·{" "}
-                      {PAYMENT_METHOD_LABELS[payment.payment_method] ??
-                        payment.payment_method}{" "}
-                      · {customer}
+                    <p className="meta mt-1 text-muted">
+                      <span className="tabular-nums">{payment.payment_date}</span>
+                      <span>
+                        {PAYMENT_METHOD_LABELS[payment.payment_method] ??
+                          payment.payment_method}
+                      </span>
+                      <span>{customer}</span>
                     </p>
-                    {sale?.id ? (
-                      <Link
-                        href={`/sales/orders/${sale.id}`}
-                        className="mt-2 inline-block text-[var(--accent)] underline"
-                      >
-                        {sale.sale_number}
-                      </Link>
+                  </div>
+                  <div className="text-right tabular-nums">
+                    <p className="font-semibold">{formatMmk(amount)}</p>
+                    {fee > 0 ? (
+                      <p className="meta mt-1 justify-end text-muted">
+                        <span>fee −{formatMmk(fee)}</span>
+                        <span>actual {formatMmk(actual)}</span>
+                      </p>
                     ) : null}
                   </div>
                 </div>

@@ -39,7 +39,7 @@ export default async function ReceivePurchaseOrderPage({ params }: PageProps) {
   }));
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="page page-narrow">
       <PageHeader
         title={`Receive ${order.po_number}`}
         description="Set shipping and other costs, then add the bottles to inventory. Those costs are included in the stock cost."

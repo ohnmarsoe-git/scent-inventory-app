@@ -56,12 +56,12 @@ export function ConsumableReceiptForm({
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="space-y-4 border border-[var(--stroke)] bg-[var(--surface)] p-4"
+      className="space-y-4 panel"
     >
       <div>
         <p className="font-medium">Buy more</p>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          Same item. Do not archive it. On hand {openingQty} · cost now{" "}
+        <p className="mt-1 text-sm text-muted">
+          Same item. Do not archive it. On hand {openingQty}, cost now{" "}
           {formatMmk(openingCost)}. This buy is averaged with what is left, and
           the decant margin uses that new cost.
         </p>
@@ -90,12 +90,12 @@ export function ConsumableReceiptForm({
       </div>
       {preview ? (
         <p className="text-sm tabular-nums">
-          {formatMmk(preview.unit)} each · new average {formatMmk(preview.nextAvg)} ·
+          {formatMmk(preview.unit)} each, new average {formatMmk(preview.nextAvg)},
           on hand {preview.nextQty}
         </p>
       ) : null}
       {serverError ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {serverError}
         </p>
       ) : null}

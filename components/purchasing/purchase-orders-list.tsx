@@ -110,7 +110,7 @@ export function PurchaseOrdersList({ orders }: Props) {
     <div className="space-y-3">
       {draftIds.length ? (
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <label className="inline-flex items-center gap-2 text-[var(--muted)]">
+          <label className="inline-flex items-center gap-2 text-muted">
             <input
               type="checkbox"
               checked={allDraftsSelected}
@@ -131,29 +131,29 @@ export function PurchaseOrdersList({ orders }: Props) {
                 : `Delete ${selectedDraftIds.length} draft${selectedDraftIds.length === 1 ? "" : "s"}`}
             </button>
           ) : (
-            <p className="text-[var(--muted)]">
+            <p className="text-muted">
               Select draft orders to delete.
             </p>
           )}
         </div>
       ) : null}
 
-      <div className="hidden overflow-hidden border border-[var(--stroke)] bg-[var(--surface)] md:block">
+      <div className="table-wrap hidden md:block">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-[var(--stroke)] text-xs uppercase tracking-[0.12em] text-[var(--muted)]">
+          <thead>
             <tr>
-              <th className="w-10 px-4 py-3 font-medium">
+              <th className="w-10 px-3 py-2 font-semibold">
                 <span className="sr-only">Select</span>
               </th>
-              <th className="px-4 py-3 font-medium">PO</th>
-              <th className="px-4 py-3 font-medium">Item</th>
-              <th className="px-4 py-3 font-medium">Supplier</th>
-              <th className="px-4 py-3 font-medium">Date</th>
-              <th className="px-4 py-3 font-medium">Total (MMK)</th>
-              <th className="px-4 py-3 font-medium">Paid</th>
-              <th className="px-4 py-3 font-medium">Left</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium" />
+              <th className="px-3 py-2 font-semibold">PO</th>
+              <th className="px-3 py-2 font-semibold">Item</th>
+              <th className="px-3 py-2 font-semibold">Supplier</th>
+              <th className="px-3 py-2 font-semibold">Date</th>
+              <th className="px-3 py-2 font-semibold">Total (MMK)</th>
+              <th className="px-3 py-2 font-semibold">Paid</th>
+              <th className="px-3 py-2 font-semibold">Left</th>
+              <th className="px-3 py-2 font-semibold">Status</th>
+              <th className="px-3 py-2 font-semibold" />
             </tr>
           </thead>
           <tbody>
@@ -164,9 +164,9 @@ export function PurchaseOrdersList({ orders }: Props) {
               return (
                 <tr
                   key={order.id}
-                  className="border-b border-[var(--stroke)] last:border-0"
+                  className="border-b border-rule last:border-0"
                 >
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3">
                     <input
                       type="checkbox"
                       checked={selected.has(order.id)}
@@ -175,23 +175,23 @@ export function PurchaseOrdersList({ orders }: Props) {
                       onChange={() => toggle(order.id, isDraft)}
                     />
                   </td>
-                  <td className="px-4 py-3 font-medium">{order.po_number}</td>
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap px-3 py-3 font-medium">{order.po_number}</td>
+                  <td className="px-3 py-3">
                     {orderItemNames(order.purchase_order_items)}
                   </td>
-                  <td className="px-4 py-3 text-[var(--muted)]">
+                  <td className="px-3 py-3 text-muted">
                     {supplierName}
                   </td>
-                  <td className="px-4 py-3 text-[var(--muted)]">
+                  <td className="whitespace-nowrap px-3 py-3 tabular-nums text-muted">
                     {order.order_date}
                   </td>
-                  <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                  <td className="px-3 py-3 tabular-nums text-muted">
                     {formatMmk(Number(order.total_mmk))}
                   </td>
-                  <td className="px-4 py-3 tabular-nums">
+                  <td className="px-3 py-3 tabular-nums">
                     {formatMmk(Number(order.deposit_paid_mmk ?? 0))}
                   </td>
-                  <td className="px-4 py-3 tabular-nums">
+                  <td className="px-3 py-3 tabular-nums">
                     {formatMmk(
                       moneyLeft(
                         Number(order.total_mmk),
@@ -199,10 +199,10 @@ export function PurchaseOrdersList({ orders }: Props) {
                       ),
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3">
                     <PoStatusPill status={order.status} />
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-3 py-3 text-right">
                     <Link
                       href={`/purchasing/orders/${order.id}`}
                       className={btnSecondaryClass}
@@ -217,7 +217,7 @@ export function PurchaseOrdersList({ orders }: Props) {
         </table>
       </div>
 
-      <div className="space-y-3 md:hidden">
+      <div className="rows md:hidden">
         {orders.map((order) => {
           const isDraft = order.status === "draft";
           const supplierName =
@@ -225,7 +225,7 @@ export function PurchaseOrdersList({ orders }: Props) {
           return (
             <div
               key={order.id}
-              className="border border-[var(--stroke)] bg-[var(--surface)] p-4"
+              className="row block"
             >
               <div className="flex items-start gap-3">
                 <input
@@ -243,12 +243,12 @@ export function PurchaseOrdersList({ orders }: Props) {
                       <p className="mt-1 text-sm">
                         {orderItemNames(order.purchase_order_items)}
                       </p>
-                      <p className="mt-1 text-sm text-[var(--muted)]">
-                        {supplierName} · {order.order_date}
+                      <p className="mt-1 text-sm text-muted">
+                        {supplierName}, {order.order_date}
                       </p>
                       <p className="mt-1 text-sm tabular-nums">
-                        {formatMmk(Number(order.total_mmk))} · paid{" "}
-                        {formatMmk(Number(order.deposit_paid_mmk ?? 0))} · left{" "}
+                        {formatMmk(Number(order.total_mmk))}, paid{" "}
+                        {formatMmk(Number(order.deposit_paid_mmk ?? 0))}, left{" "}
                         {formatMmk(
                           moneyLeft(
                             Number(order.total_mmk),

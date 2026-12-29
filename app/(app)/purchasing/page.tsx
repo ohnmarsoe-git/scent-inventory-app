@@ -23,21 +23,21 @@ const links = [
 
 export default function PurchasingHubPage() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="Purchasing"
         description="Buy stock from suppliers. Money paid before the bottle arrives is invested in that stock."
       />
       <PreorderMoney />
-      <div className="grid gap-3">
+      <div className="hub">
         {links.map((link) => (
           <Link
             key={link.href}
             href={link.href}
-            className="border border-[var(--stroke)] bg-[var(--surface)] px-4 py-4 transition hover:border-[var(--accent)]"
+            className="hub-link"
           >
-            <p className="font-medium text-[var(--ink)]">{link.title}</p>
-            <p className="mt-1 text-sm text-[var(--muted)]">{link.description}</p>
+            <p className="font-semibold text-ink">{link.title}</p>
+            <p className="mt-1 text-sm text-muted">{link.description}</p>
           </Link>
         ))}
       </div>

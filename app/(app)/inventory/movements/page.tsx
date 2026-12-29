@@ -64,7 +64,7 @@ export default async function MovementsPage({ searchParams }: PageProps) {
   const total = count ?? 0;
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="Stock movements"
         description="Audit trail of inventory changes."
@@ -73,7 +73,7 @@ export default async function MovementsPage({ searchParams }: PageProps) {
       />
 
       {error ? (
-        <p className="text-sm text-[var(--danger)]">{error.message}</p>
+        <p className="text-sm text-error">{error.message}</p>
       ) : !movements?.length ? (
         <EmptyState
           title="No movements yet"
@@ -81,17 +81,17 @@ export default async function MovementsPage({ searchParams }: PageProps) {
         />
       ) : (
         <>
-          <div className="hidden overflow-hidden border border-[var(--stroke)] bg-[var(--surface)] md:block">
+          <div className="table-wrap hidden md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--stroke)] text-xs uppercase tracking-[0.12em] text-[var(--muted)]">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 font-medium">When</th>
-                  <th className="px-4 py-3 font-medium">Type</th>
-                  <th className="px-4 py-3 font-medium">Item</th>
-                  <th className="px-4 py-3 font-medium">Qty</th>
-                  <th className="px-4 py-3 font-medium">Unit cost</th>
-                  <th className="px-4 py-3 font-medium">Total</th>
-                  <th className="px-4 py-3 font-medium">Notes</th>
+                  <th className="px-3 py-2 font-semibold">When</th>
+                  <th className="px-3 py-2 font-semibold">Type</th>
+                  <th className="px-3 py-2 font-semibold">Item</th>
+                  <th className="px-3 py-2 font-semibold">Qty</th>
+                  <th className="px-3 py-2 font-semibold">Unit cost</th>
+                  <th className="px-3 py-2 font-semibold">Total</th>
+                  <th className="px-3 py-2 font-semibold">Notes</th>
                 </tr>
               </thead>
               <tbody>
@@ -109,25 +109,25 @@ export default async function MovementsPage({ searchParams }: PageProps) {
                   return (
                     <tr
                       key={move.id}
-                      className="border-b border-[var(--stroke)] last:border-0"
+                      className="border-b border-rule last:border-0"
                     >
-                      <td className="px-4 py-3 text-[var(--muted)]">
+                      <td className="px-3 py-3 text-muted">
                         {formatWhen(move.moved_at)}
                       </td>
-                      <td className="px-4 py-3 font-medium">
+                      <td className="px-3 py-3 font-medium">
                         {move.movement_type}
                       </td>
-                      <td className="px-4 py-3">{movementItemLabel(item)}</td>
-                      <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                      <td className="px-3 py-3">{movementItemLabel(item)}</td>
+                      <td className="px-3 py-3 tabular-nums text-muted">
                         {formatQty(Number(move.quantity), move.unit)}
                       </td>
-                      <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                      <td className="px-3 py-3 tabular-nums text-muted">
                         {formatMmk(Number(move.unit_cost_mmk))}
                       </td>
-                      <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                      <td className="px-3 py-3 tabular-nums text-muted">
                         {formatMmk(Number(move.total_cost_mmk))}
                       </td>
-                      <td className="px-4 py-3 text-[var(--muted)]">
+                      <td className="px-3 py-3 text-muted">
                         {move.notes || "—"}
                       </td>
                     </tr>
@@ -137,7 +137,7 @@ export default async function MovementsPage({ searchParams }: PageProps) {
             </table>
           </div>
 
-          <div className="space-y-3 md:hidden">
+          <div className="rows md:hidden">
             {movements.map((move) => {
               const item = asOne(
                 move.inventory_items as
@@ -152,18 +152,18 @@ export default async function MovementsPage({ searchParams }: PageProps) {
               return (
                 <div
                   key={move.id}
-                  className="border border-[var(--stroke)] bg-[var(--surface)] p-4"
+                  className="row block"
                 >
                   <p className="font-medium">{move.movement_type}</p>
-                  <p className="mt-1 text-sm text-[var(--muted)]">
-                    {formatWhen(move.moved_at)} · {movementItemLabel(item)}
+                  <p className="mt-1 text-sm text-muted">
+                    {formatWhen(move.moved_at)}, {movementItemLabel(item)}
                   </p>
                   <p className="mt-1 text-sm tabular-nums">
-                    {formatQty(Number(move.quantity), move.unit)} ·{" "}
+                    {formatQty(Number(move.quantity), move.unit)},{" "}
                     {formatMmk(Number(move.total_cost_mmk))}
                   </p>
                   {move.notes ? (
-                    <p className="mt-2 text-sm text-[var(--muted)]">
+                    <p className="mt-2 text-sm text-muted">
                       {move.notes}
                     </p>
                   ) : null}

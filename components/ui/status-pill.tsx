@@ -8,10 +8,10 @@ export function StatusPill({ active }: StatusPillProps) {
   return (
     <span
       className={cn(
-        "inline-flex rounded-sm px-2 py-0.5 text-xs font-medium",
+        "tag",
         active
-          ? "bg-[var(--surface-2)] text-[var(--success)]"
-          : "bg-[var(--surface-2)] text-[var(--muted)]",
+          ? "text-success"
+          : "text-muted",
       )}
     >
       {active ? "Active" : "Archived"}

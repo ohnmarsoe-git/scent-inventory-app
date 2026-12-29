@@ -95,7 +95,7 @@ export default async function StockPage({ searchParams }: PageProps) {
   );
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="Stock on hand"
         description="Current perfume liquid, decants, and consumable balances."
@@ -111,30 +111,28 @@ export default async function StockPage({ searchParams }: PageProps) {
         />
       </Suspense>
 
-      <div className="border border-[var(--stroke)] bg-[var(--surface)] px-4 py-3 text-sm">
+      <div className="summary flex flex-wrap items-center gap-x-6 gap-y-1">
         {showOutOfStock ? (
-          <>
-            <span className="text-[var(--muted)]">Out of stock: </span>
-            <span className="font-medium tabular-nums">
+          <span>
+            <span className="text-muted">Out of stock: </span>
+            <span className="font-semibold tabular-nums">
               {rows.length} item{rows.length === 1 ? "" : "s"}
             </span>
-          </>
+          </span>
         ) : (
-          <>
-            <span className="text-[var(--muted)]">Inventory value: </span>
-            <span className="font-medium tabular-nums">
+          <span>
+            <span className="text-muted">Inventory value: </span>
+            <span className="font-semibold tabular-nums">
               {formatMmk(totalValue)}
             </span>
-          </>
+          </span>
         )}
-        <span className="mx-2 text-[var(--stroke)]">·</span>
-        <a href="/inventory/movements" className="text-[var(--accent)] underline">
+        <a href="/inventory/movements" className="whitespace-nowrap font-medium text-accent underline">
           View movements
         </a>
         {q ? (
           <>
-            <span className="mx-2 text-[var(--stroke)]">·</span>
-            <span className="text-[var(--muted)]">
+            <span className="text-muted">
               Showing {rows.length} match{rows.length === 1 ? "" : "es"}
             </span>
           </>
@@ -142,7 +140,7 @@ export default async function StockPage({ searchParams }: PageProps) {
       </div>
 
       {error ? (
-        <p className="text-sm text-[var(--danger)]">{error.message}</p>
+        <p className="text-sm text-error">{error.message}</p>
       ) : !rows.length ? (
         <EmptyState
           title={
@@ -162,15 +160,15 @@ export default async function StockPage({ searchParams }: PageProps) {
         />
       ) : (
         <>
-          <div className="hidden overflow-hidden border border-[var(--stroke)] bg-[var(--surface)] md:block">
+          <div className="table-wrap hidden md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--stroke)] text-xs uppercase tracking-[0.12em] text-[var(--muted)]">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 font-medium">Item</th>
-                  <th className="px-4 py-3 font-medium">Type</th>
-                  <th className="px-4 py-3 font-medium">Qty</th>
-                  <th className="px-4 py-3 font-medium">Avg cost</th>
-                  <th className="px-4 py-3 font-medium">Value</th>
+                  <th className="px-3 py-2 font-semibold">Item</th>
+                  <th className="px-3 py-2 font-semibold">Type</th>
+                  <th className="px-3 py-2 text-right font-semibold">Qty</th>
+                  <th className="px-3 py-2 text-right font-semibold">Avg cost</th>
+                  <th className="px-3 py-2 text-right font-semibold">Value</th>
                 </tr>
               </thead>
               <tbody>
@@ -182,27 +180,27 @@ export default async function StockPage({ searchParams }: PageProps) {
                   return (
                     <tr
                       key={item.id}
-                      className="border-b border-[var(--stroke)] last:border-0"
+                      className="border-b border-rule last:border-0"
                     >
-                      <td className="px-4 py-3 font-medium">
+                      <td className="px-3 py-3 font-medium">
                         {label}
                         {soldOut ? (
-                          <span className="ml-2 text-xs font-normal text-[var(--muted)]">
+                          <span className="ml-2 text-xs font-normal text-muted">
                             Sold out
                           </span>
                         ) : null}
                       </td>
-                      <td className="px-4 py-3 text-[var(--muted)]">
+                      <td className="px-3 py-3 text-muted">
                         {item.item_type}
                       </td>
-                      <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                      <td className="px-3 py-3 text-right tabular-nums text-muted">
                         {qty} {item.unit}
                         {item.size_ml ? ` (${item.size_ml}ml)` : ""}
                       </td>
-                      <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                      <td className="px-3 py-3 text-right tabular-nums text-muted">
                         {formatMmk(avg)}
                       </td>
-                      <td className="px-4 py-3 tabular-nums">
+                      <td className="px-3 py-3 text-right tabular-nums">
                         {formatMmk(qty * avg)}
                       </td>
                     </tr>
@@ -212,7 +210,7 @@ export default async function StockPage({ searchParams }: PageProps) {
             </table>
           </div>
 
-          <div className="space-y-3 md:hidden">
+          <div className="rows md:hidden">
             {rows.map((item) => {
               const qty = Number(item.quantity_on_hand);
               const avg = Number(item.avg_unit_cost_mmk);
@@ -220,22 +218,22 @@ export default async function StockPage({ searchParams }: PageProps) {
               return (
                 <div
                   key={item.id}
-                  className="border border-[var(--stroke)] bg-[var(--surface)] p-4"
+                  className="row block"
                 >
                   <p className="font-medium">
                     {stockLabel(item)}
                     {soldOut ? (
-                      <span className="ml-2 text-xs font-normal text-[var(--muted)]">
+                      <span className="ml-2 text-xs font-normal text-muted">
                         Sold out
                       </span>
                     ) : null}
                   </p>
-                  <p className="mt-1 text-sm text-[var(--muted)]">
-                    {item.item_type} · {qty} {item.unit}
+                  <p className="mt-1 text-sm text-muted">
+                    {item.item_type}, {qty} {item.unit}
                   </p>
                   <p className="mt-1 text-sm tabular-nums">
                     {formatMmk(qty * avg)}{" "}
-                    <span className="text-[var(--muted)]">
+                    <span className="text-muted">
                       ({formatMmk(avg)}/{item.unit})
                     </span>
                   </p>

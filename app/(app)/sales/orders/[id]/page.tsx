@@ -52,31 +52,32 @@ export default async function SaleDetailPage({ params }: PageProps) {
     : [];
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/sales/orders"
-          className="text-sm text-[var(--muted)] hover:text-[var(--ink)]"
-        >
-          ← Sales
-        </Link>
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
-            Sale order
-          </p>
-          {!sale.is_voided ? (
-            <Link
-              href={`/sales/orders/${sale.id}/edit`}
-              className={btnSecondaryClass}
-            >
-              Edit
-            </Link>
-          ) : null}
+    <div className="page">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <Link
+            href="/sales/orders"
+            className="mb-2 inline-flex min-h-11 items-center gap-1 whitespace-nowrap text-sm font-medium text-muted transition-colors hover:text-ink sm:min-h-0"
+          >
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10 3 5 8l5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Sales
+          </Link>
+          <h1 className="text-ink">Sale order</h1>
         </div>
-      </div>
+        {!sale.is_voided ? (
+          <Link
+            href={`/sales/orders/${sale.id}/edit`}
+            className={btnSecondaryClass}
+          >
+            Edit
+          </Link>
+        ) : null}
+      </header>
 
       {reverseError ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {reverseError}
         </p>
       ) : null}
@@ -121,24 +122,24 @@ export default async function SaleDetailPage({ params }: PageProps) {
       />
 
       <section className="space-y-3">
-        <h2 className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
+        <h2 className="section-title">
           Payment history
         </h2>
         {!payments.length ? (
-          <p className="border border-[var(--stroke)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--muted)]">
+          <p className="summary text-muted">
             No payments recorded yet.
           </p>
         ) : (
-          <div className="overflow-hidden border border-[var(--stroke)] bg-[var(--surface)]">
+          <div className="table-wrap">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--stroke)] text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
+              <thead>
                 <tr>
-                  <th className="px-4 py-2.5 font-medium">Payment</th>
-                  <th className="px-4 py-2.5 font-medium">Date</th>
-                  <th className="px-4 py-2.5 font-medium">Method</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Amount</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Fee</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Actual</th>
+                  <th className="px-3 py-2 font-semibold">Payment</th>
+                  <th className="px-3 py-2 font-semibold">Date</th>
+                  <th className="px-3 py-2 font-semibold">Method</th>
+                  <th className="px-3 py-2 text-right font-semibold">Amount</th>
+                  <th className="px-3 py-2 text-right font-semibold">Fee</th>
+                  <th className="px-3 py-2 text-right font-semibold">Actual</th>
                 </tr>
               </thead>
               <tbody>
@@ -157,30 +158,30 @@ export default async function SaleDetailPage({ params }: PageProps) {
                     return (
                     <tr
                       key={payment.id}
-                      className="border-b border-[var(--stroke)] last:border-0"
+                      className="border-b border-rule last:border-0"
                     >
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         <p className="font-medium">{payment.payment_number}</p>
                         {payment.notes ? (
-                          <p className="mt-0.5 text-xs text-[var(--muted)]">
+                          <p className="mt-0.5 text-xs text-muted">
                             {payment.notes}
                           </p>
                         ) : null}
                       </td>
-                      <td className="px-4 py-3 text-[var(--muted)]">
+                      <td className="px-3 py-3 text-muted">
                         {payment.payment_date}
                       </td>
-                      <td className="px-4 py-3 text-[var(--muted)]">
+                      <td className="px-3 py-3 text-muted">
                         {PAYMENT_METHOD_LABELS[payment.payment_method] ??
                           payment.payment_method}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums font-medium">
+                      <td className="px-3 py-3 text-right tabular-nums font-medium">
                         {formatMmk(amount)}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-[var(--muted)]">
+                      <td className="px-3 py-3 text-right tabular-nums text-muted">
                         {fee > 0 ? `−${formatMmk(fee)}` : "—"}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums font-medium">
+                      <td className="px-3 py-3 text-right tabular-nums font-medium">
                         {formatMmk(Math.max(0, amount - fee))}
                       </td>
                     </tr>
@@ -194,8 +195,8 @@ export default async function SaleDetailPage({ params }: PageProps) {
       </section>
 
       {!sale.is_voided && Number(sale.remaining_amount_mmk) > 0 ? (
-        <section className="space-y-3 border border-[var(--stroke)] bg-[var(--surface)] p-4 sm:p-5">
-          <h2 className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
+        <section className="max-w-2xl space-y-3 panel">
+          <h2 className="section-title">
             Record payment
           </h2>
           <PaymentForm

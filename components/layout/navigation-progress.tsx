@@ -69,12 +69,12 @@ function NavigationProgressInner() {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-0.5 overflow-hidden"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[var(--z-toast)] h-0.5 overflow-hidden"
       role="progressbar"
       aria-hidden={!active}
     >
       <div
-        className={`h-full origin-left bg-[var(--accent)] transition-transform duration-500 ease-out ${
+        className={`h-full origin-left bg-accent transition-transform duration-500 ease-out ${
           active ? "nav-progress-active" : "scale-x-[0.15]"
         }`}
       />

@@ -48,16 +48,16 @@ export function PaginationBar({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 border border-[var(--stroke)] bg-[var(--surface)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
         className,
       )}
     >
-      <p className="text-xs uppercase tracking-[0.12em] text-[var(--muted)]">
-        Showing {from}–{to} of {total}
+      <p className="text-sm tabular-nums text-muted">
+        Showing {from} to {to} of {total}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         {prevDisabled ? (
-          <span className={`${btnSecondaryClass} pointer-events-none opacity-40`}>
+          <span className={`${btnSecondaryClass} pointer-events-none`} aria-disabled="true">
             Previous
           </span>
         ) : (
@@ -65,11 +65,11 @@ export function PaginationBar({
             Previous
           </Link>
         )}
-        <span className="min-w-[5.5rem] text-center text-sm tabular-nums text-[var(--ink-soft)]">
+        <span className="min-w-[5.5rem] text-center text-sm tabular-nums text-ink-2">
           Page {safePage} / {pages}
         </span>
         {nextDisabled ? (
-          <span className={`${btnSecondaryClass} pointer-events-none opacity-40`}>
+          <span className={`${btnSecondaryClass} pointer-events-none`} aria-disabled="true">
             Next
           </span>
         ) : (

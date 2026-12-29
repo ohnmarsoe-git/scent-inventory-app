@@ -9,7 +9,7 @@ type ExportLinkProps = {
 
 export function ExportLink({ href, label = "Export CSV" }: ExportLinkProps) {
   return (
-    <Link href={href} className={btnSecondaryClass} prefetch={false}>
+    <Link href={href} className={`${btnSecondaryClass} self-start`} prefetch={false}>
       {label}
     </Link>
   );

@@ -135,9 +135,9 @@ export function PurchaseOrderForm({
 
   if (suppliers.length === 0) {
     return (
-      <div className="border border-[var(--stroke)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">
+      <div className="panel text-sm text-muted">
         Add a supplier first.{" "}
-        <a href="/purchasing/suppliers/new" className="underline text-[var(--accent)]">
+        <a href="/purchasing/suppliers/new" className="underline text-accent">
           Create supplier
         </a>
       </div>
@@ -146,9 +146,9 @@ export function PurchaseOrderForm({
 
   if (perfumes.length === 0) {
     return (
-      <div className="border border-[var(--stroke)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">
+      <div className="panel text-sm text-muted">
         Add perfumes first.{" "}
-        <a href="/inventory/perfumes/new" className="underline text-[var(--accent)]">
+        <a href="/inventory/perfumes/new" className="underline text-accent">
           Create perfume
         </a>
       </div>
@@ -193,7 +193,7 @@ export function PurchaseOrderForm({
           </select>
         </label>
         <label className="block space-y-1.5">
-          <span className={labelClass}>Exchange rate → MMK</span>
+          <span className={labelClass}>Exchange rate to MMK</span>
           <input
             type="number"
             step="0.0001"
@@ -235,7 +235,7 @@ export function PurchaseOrderForm({
               {...register("deposit_paid_mmk", { valueAsNumber: true })}
             />
           </label>
-          <p className="text-xs text-[var(--muted)]">
+          <p className="text-xs text-muted">
             Nothing, 30%, half, or the full amount. This is money already
             invested in the bottle, not an expense.
           </p>
@@ -249,7 +249,7 @@ export function PurchaseOrderForm({
               <button
                 key={option.label}
                 type="button"
-                className={btnSecondaryClass}
+                className="chip"
                 onClick={() =>
                   setValue(
                     "deposit_paid_mmk",
@@ -272,7 +272,7 @@ export function PurchaseOrderForm({
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
+          <h2 className="section-title">
             Line items
           </h2>
           <button
@@ -296,16 +296,16 @@ export function PurchaseOrderForm({
           {fields.map((field, index) => (
             <div
               key={field.id}
-              className="space-y-3 border border-[var(--stroke)] bg-[var(--surface)] p-4"
+              className="space-y-3 panel"
             >
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-[var(--ink)]">
+                <p className="text-sm font-medium text-ink">
                   Line {index + 1}
                 </p>
                 {fields.length > 1 ? (
                   <button
                     type="button"
-                    className="text-sm text-[var(--danger)]"
+                    className="text-sm text-error"
                     onClick={() => remove(index)}
                   >
                     Remove
@@ -375,31 +375,31 @@ export function PurchaseOrderForm({
         </div>
       </section>
 
-      <section className="border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm">
+      <section className="panel text-sm">
         <div className="flex justify-between gap-4 py-1">
-          <span className="text-[var(--muted)]">Subtotal (original)</span>
+          <span className="text-muted">Subtotal (original)</span>
           <span className="tabular-nums">{totals.subtotal.toLocaleString()}</span>
         </div>
         <div className="flex justify-between gap-4 py-1">
-          <span className="text-[var(--muted)]">Total (original)</span>
+          <span className="text-muted">Total (original)</span>
           <span className="tabular-nums font-medium">
             {totals.totalOriginal.toLocaleString()}
           </span>
         </div>
-        <div className="mt-2 flex justify-between gap-4 border-t border-[var(--stroke)] pt-3">
-          <span className="text-[var(--muted)]">Estimated total (MMK)</span>
+        <div className="mt-2 flex justify-between gap-4 border-t border-rule pt-3">
+          <span className="text-muted">Estimated total (MMK)</span>
           <span className="tabular-nums font-medium">
             {formatMmk(totals.totalMmk)}
           </span>
         </div>
         <div className="flex justify-between gap-4 py-1">
-          <span className="text-[var(--muted)]">Paid now</span>
+          <span className="text-muted">Paid now</span>
           <span className="tabular-nums">
             {formatMmk(Number(watched.deposit_paid_mmk) || 0)}
           </span>
         </div>
         <div className="flex justify-between gap-4 py-1">
-          <span className="text-[var(--muted)]">Left to pay</span>
+          <span className="text-muted">Left to pay</span>
           <span className="tabular-nums font-medium">
             {formatMmk(
               moneyLeft(totals.totalMmk, Number(watched.deposit_paid_mmk) || 0),
@@ -409,12 +409,12 @@ export function PurchaseOrderForm({
       </section>
 
       {serverError ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {serverError}
         </p>
       ) : null}
 
-      <div className="flex flex-wrap gap-3">
+      <div className="form-actions">
         <button type="submit" className={btnPrimaryClass}>
           {mode === "create" ? "Create draft PO" : "Save draft"}
         </button>

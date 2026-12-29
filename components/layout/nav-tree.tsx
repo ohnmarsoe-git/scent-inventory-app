@@ -62,7 +62,7 @@ export function NavTree({ pathname, onNavigate, className }: NavTreeProps) {
   const blocks = buildNav();
 
   return (
-    <nav className={cn("flex flex-col gap-3", className)}>
+    <nav aria-label="Main" className={cn("flex flex-col gap-4", className)}>
       {blocks.map((block) => {
         if (block.type === "link") {
           const active = isNavActive(pathname, block.item.href);
@@ -72,11 +72,12 @@ export function NavTree({ pathname, onNavigate, className }: NavTreeProps) {
               href={block.item.href}
               prefetch
               onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "block rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
+                "flex min-h-11 items-center whitespace-nowrap rounded-control px-3 text-sm font-semibold transition-colors lg:min-h-9",
                 active
-                  ? "btn-nav-active"
-                  : "text-[var(--ink)] hover:bg-[var(--surface-2)]",
+                  ? "nav-current"
+                  : "text-ink hover:bg-paper-3",
               )}
             >
               {block.item.label}
@@ -96,15 +97,19 @@ export function NavTree({ pathname, onNavigate, className }: NavTreeProps) {
               href={block.root.href}
               prefetch
               onClick={onNavigate}
+              aria-current={pathname === block.root.href ? "page" : undefined}
               className={cn(
-                "block rounded-md px-3 py-2 text-sm font-bold uppercase tracking-[0.14em] transition-colors",
-                sectionActive
-                  ? "text-[var(--accent)]"
-                  : "text-[var(--muted)] hover:text-[var(--ink)]",
+                "flex min-h-11 items-center whitespace-nowrap rounded-control px-3 text-sm font-semibold transition-colors lg:min-h-9",
+                pathname === block.root.href
+                  ? "nav-current"
+                  : sectionActive
+                    ? "text-accent-deep hover:bg-paper-3"
+                    : "text-ink hover:bg-paper-3",
               )}
             >
               {block.root.label}
             </NavLink>
+            <div className="ml-3 border-l border-rule pl-2">
             {block.children.map((child) => {
               const active = isNavActive(pathname, child.href);
               return (
@@ -113,17 +118,19 @@ export function NavTree({ pathname, onNavigate, className }: NavTreeProps) {
                   href={child.href}
                   prefetch
                   onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "block rounded-md px-3 py-2.5 text-sm transition-colors",
+                    "flex min-h-11 items-center whitespace-nowrap rounded-control px-3 text-sm transition-colors lg:min-h-8",
                     active
-                      ? "btn-nav-active font-medium"
-                      : "text-[var(--ink-soft)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]",
+                      ? "nav-current"
+                      : "text-ink-2 hover:bg-paper-3",
                   )}
                 >
                   {child.label}
                 </NavLink>
               );
             })}
+            </div>
           </div>
         );
       })}

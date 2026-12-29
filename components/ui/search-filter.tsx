@@ -72,21 +72,22 @@ export function SearchFilter({
   }
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+    <div role="search" className="flex flex-1 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
       <input
         type="search"
         value={q}
         placeholder={placeholder}
         enterKeyHint="search"
-        className={`${fieldClass} min-h-11 sm:max-w-sm`}
+        aria-label={placeholder}
+        className={`${fieldClass} sm:max-w-sm`}
         onChange={(e) => setQ(e.target.value)}
         aria-busy={pending}
       />
       {showGenderFilter ? (
-        <label className="flex min-h-11 items-center gap-2 text-sm text-[var(--ink-soft)]">
+        <label className="flex min-h-[var(--control-h)] items-center gap-2 text-sm text-ink-2">
           <span className="sr-only">Gender</span>
           <select
-            className={`${fieldClass} min-h-11 w-auto min-w-[9rem]`}
+            className={`${fieldClass} w-auto min-w-[9rem]`}
             value={genderParam}
             onChange={(e) => setGender(e.target.value)}
             aria-label="Filter by gender"
@@ -101,7 +102,7 @@ export function SearchFilter({
         </label>
       ) : null}
       {showArchivedToggle ? (
-        <label className="flex min-h-11 items-center gap-2 text-sm text-[var(--ink-soft)]">
+        <label className="flex min-h-[var(--control-h)] items-center gap-2 text-sm text-ink-2">
           <input
             type="checkbox"
             className="h-4 w-4"
@@ -112,7 +113,7 @@ export function SearchFilter({
         </label>
       ) : null}
       {showOutOfStockToggle ? (
-        <label className="flex min-h-11 items-center gap-2 text-sm text-[var(--ink-soft)]">
+        <label className="flex min-h-[var(--control-h)] items-center gap-2 text-sm text-ink-2">
           <input
             type="checkbox"
             className="h-4 w-4"

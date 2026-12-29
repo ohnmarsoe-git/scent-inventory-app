@@ -119,11 +119,11 @@ type Line = {
 };
 
 const chipBase =
-  "inline-flex min-h-9 flex-col items-center justify-center gap-0.5 border px-2.5 py-1.5 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-45";
+  "inline-flex min-h-11 flex-col items-center justify-center whitespace-nowrap rounded-control border px-3 py-1 text-center text-sm leading-tight transition-colors disabled:cursor-not-allowed disabled:opacity-55";
 const chipIdle =
-  `${chipBase} border-[var(--stroke)] bg-[var(--canvas)] text-[var(--ink-soft)] hover:border-[var(--ink)] hover:text-[var(--ink)]`;
+  `${chipBase} border-rule-2 bg-paper text-ink-2 hover:bg-paper-2`;
 const chipActive =
-  `${chipBase} border-[var(--ink)] bg-[var(--ink)] text-white`;
+  `${chipBase} border-ink bg-ink text-paper`;
 
 function todayIso() {
   return new Date().toISOString().slice(0, 10);
@@ -864,7 +864,7 @@ export function SaleForm({
 
   if (!bottles.length) {
     return (
-      <p className="border border-[var(--stroke)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">
+      <p className="panel text-sm text-muted">
         No bottle liquid on hand. Receive a purchase first, then sell from that
         bottle. You do not need to decant ahead of time.
       </p>
@@ -872,12 +872,13 @@ export function SaleForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5 pb-[calc(9rem+env(safe-area-inset-bottom))] md:pb-28">
-      <section className="border border-[var(--stroke)] bg-[var(--surface)] p-4 sm:p-5">
-        <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
+    <form onSubmit={onSubmit} className="grid items-start gap-6 pb-[calc(12rem+env(safe-area-inset-bottom))] md:pb-36 xl:grid-cols-[minmax(0,1fr)_22rem] xl:grid-rows-[auto_auto_auto_auto_1fr] xl:gap-y-0">
+      <section className="panel xl:col-start-2 xl:row-start-1 xl:rounded-b-none xl:p-4">
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem] xl:grid-cols-1">
           <div className="relative space-y-1.5">
-            <span className={labelClass}>Customer</span>
+            <label htmlFor="sale-customer" className={labelClass}>Customer</label>
             <input
+              id="sale-customer"
               className={fieldClass}
               placeholder="Type a name, or leave blank for walk-in"
               autoComplete="off"
@@ -893,12 +894,12 @@ export function SaleForm({
               }}
             />
             {openSuggest && (suggestions.length > 0 || customerQuery.trim()) ? (
-              <div className="absolute z-20 mt-1 w-full border border-[var(--stroke)] bg-[var(--surface)] shadow-[0_12px_28px_rgba(20,22,26,0.08)]">
+              <div className="absolute z-[var(--z-dropdown)] mt-1 w-full overflow-hidden rounded-card bg-field shadow-float ring-1 ring-rule">
                 {suggestions.map((c) => (
                   <button
                     key={c.id}
                     type="button"
-                    className="block w-full px-3 py-2.5 text-left text-sm hover:bg-[var(--canvas)]"
+                    className="block w-full px-3 py-2.5 text-left text-sm hover:bg-paper-2"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => {
                       setCustomerId(c.id);
@@ -914,7 +915,7 @@ export function SaleForm({
                   (c) =>
                     c.name.toLowerCase() === customerQuery.trim().toLowerCase(),
                 ) ? (
-                  <p className="border-t border-[var(--stroke)] px-3 py-2 text-xs text-[var(--muted)]">
+                  <p className="border-t border-rule px-3 py-2 text-xs text-muted">
                     New customer “{customerQuery.trim()}” is saved with the sale.
                   </p>
                 ) : null}
@@ -934,18 +935,19 @@ export function SaleForm({
       </section>
 
       {bundles.length > 0 ? (
-        <section className="border border-[var(--stroke)] bg-[var(--surface)] p-4 sm:p-5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <span className={labelClass}>Bundle set</span>
+        <section className="panel xl:col-start-2 xl:row-start-2 xl:rounded-none xl:p-4 xl:border-t xl:border-rule-2">
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="min-w-0 flex-1 basis-full space-y-1.5 sm:basis-0 xl:basis-full">
+              <label htmlFor="sale-bundle" className={labelClass}>Bundle set</label>
               <select
+                id="sale-bundle"
                 className={fieldClass}
                 value={bundleId}
                 onChange={(e) => setBundleId(e.target.value)}
               >
                 {bundles.map((bundle) => (
                   <option key={bundle.id} value={bundle.id}>
-                    {bundle.name} · {bundle.size_ml}ml × {bundle.items.length} ·{" "}
+                    {bundle.name}, {bundle.size_ml}ml × {bundle.items.length},{" "}
                     {formatMmk(bundle.sale_price_mmk)}
                   </option>
                 ))}
@@ -977,17 +979,17 @@ export function SaleForm({
         </section>
       ) : null}
 
-      <section className="space-y-3">
+      <section className="min-w-0 space-y-3 xl:col-start-1 xl:row-span-5 xl:row-start-1">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
-            Lines · {lines.length}
+          <h2 className="section-title">
+            Lines ({lines.length})
           </h2>
-          <p className="text-xs tabular-nums text-[var(--muted)]">
+          <p className="text-xs tabular-nums text-muted">
             {formatMl(totalMl)} ml poured
           </p>
         </div>
 
-        <div className="space-y-3">
+        <div className="flex flex-col gap-4">
           {lines.map((line, index) => {
             const bottle = bottles.find((b) => b.perfume_id === line.perfume_id);
             const need = line.size_ml * (line.quantity || 0);
@@ -1048,56 +1050,56 @@ export function SaleForm({
             return (
               <article
                 key={index}
-                className="border border-[var(--stroke)] bg-[var(--surface)]"
+                className="overflow-hidden rounded-card border border-rule-2 bg-paper"
               >
-                <div className="flex flex-wrap items-center gap-2 border-b border-[var(--stroke)] px-4 py-3">
-                  <span className="w-7 shrink-0 text-xs tabular-nums text-[var(--muted)]">
+                <div className="flex flex-wrap items-start gap-3 bg-paper-2 px-4 py-3">
+                  <span className="w-5 shrink-0 pt-2.5 text-xs font-semibold tabular-nums text-muted">
                     {index + 1}
                   </span>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 basis-56 space-y-1">
                     <select
-                      className={`${fieldClass} border-0 bg-transparent px-0 py-1`}
+                      className={`${fieldClass} font-medium`}
                       value={line.perfume_id}
                       onChange={(e) => changeScent(index, e.target.value)}
                       aria-label={`Scent for line ${index + 1}`}
                     >
                       {bottles.map((b) => (
                         <option key={b.perfume_id} value={b.perfume_id}>
-                          {b.label} · {b.ml_on_hand} ml
+                          {b.label}, {b.ml_on_hand} ml
                         </option>
                       ))}
                     </select>
                     {line.from_bundle ? (
-                      <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                      <p className="stat-label">
                         From {line.from_bundle}
                       </p>
                     ) : null}
                     {line.is_present ? (
-                      <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--accent)]">
-                        Present · free pour
+                      <p className="text-xs font-medium text-accent">
+                        Present, free pour
                       </p>
                     ) : line.full_bottle ? (
-                      <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--accent)]">
+                      <p className="text-xs font-medium text-accent">
                         Sealed original / mini
                       </p>
                     ) : line.sell_all ? (
-                      <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--accent)]">
+                      <p className="text-xs font-medium text-accent">
                         All left
-                        {left.bottleCharge > 0 ? " · with original bottle" : ""}
+                        {left.bottleCharge > 0 ? ", with original bottle" : ""}
                       </p>
                     ) : (
-                      <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                      <p className="stat-label">
                         Decant pour
                       </p>
                     )}
                   </div>
-                  <p className="text-right text-sm font-medium tabular-nums">
+                  <p className="ml-auto pt-2 text-right font-semibold tabular-nums">
                     {line.is_present ? "Free" : formatMmk(lineTotal)}
                   </p>
                   {lines.length > 1 ? (
                     <button
                       type="button"
-                      className="text-sm text-[var(--danger)]"
+                      className="min-h-10 whitespace-nowrap px-1 text-sm font-medium text-error hover:underline"
                       onClick={() =>
                         setLines((prev) => prev.filter((_, i) => i !== index))
                       }
@@ -1107,10 +1109,10 @@ export function SaleForm({
                   ) : null}
                 </div>
 
-                <div className="space-y-3 px-4 py-4">
+                <div className="space-y-4 px-4 py-4">
                   <div className="space-y-1.5">
-                    <p className="text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                      Decant · your pour
+                    <p className="stat-label">
+                      Decant, your pour
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {SALE_SIZES.map((size) => {
@@ -1132,13 +1134,13 @@ export function SaleForm({
                             onClick={() => changeSize(index, size)}
                           >
                             <span className="font-medium">
-                              Decant · {size}ml
+                              Decant {size}ml
                             </span>
                             <span
-                              className={`text-[11px] tabular-nums ${
+                              className={`text-xs tabular-nums ${
                                 active
-                                  ? "text-white/80"
-                                  : "text-[var(--muted)]"
+                                  ? "text-paper/80"
+                                  : "text-muted"
                               }`}
                             >
                               {tooBig
@@ -1154,8 +1156,8 @@ export function SaleForm({
                   </div>
 
                   <div className="space-y-1.5">
-                    <p className="text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                      Sealed · original / mini · present
+                    <p className="stat-label">
+                      Sealed original or mini, and present
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                     {PRESENT_SIZES.map((size) => {
@@ -1172,11 +1174,11 @@ export function SaleForm({
                           onClick={() => setPresent(index, size)}
                         >
                           <span className="font-medium">
-                            Present · {formatMl(size)}ml
+                            Present {formatMl(size)}ml
                           </span>
                           <span
-                            className={`text-[11px] tabular-nums ${
-                              active ? "text-white/80" : "text-[var(--muted)]"
+                            className={`text-xs tabular-nums ${
+                              active ? "text-paper/80" : "text-muted"
                             }`}
                           >
                             {tooBig ? "Short" : "Free"}
@@ -1194,8 +1196,8 @@ export function SaleForm({
                       >
                         <span className="font-medium">Cap</span>
                         <span
-                          className={`text-[11px] tabular-nums ${
-                            line.with_cap ? "text-white/80" : "text-[var(--muted)]"
+                          className={`text-xs tabular-nums ${
+                            line.with_cap ? "text-paper/80" : "text-muted"
                           }`}
                         >
                           +{formatMmk(capExtraForSize(caps, line.size_ml))}
@@ -1209,11 +1211,11 @@ export function SaleForm({
                         onClick={() => sellAllLeft(index)}
                       >
                         <span className="font-medium">
-                          All left · {formatMl(openBottleMl(bottle))}ml
+                          All left {formatMl(openBottleMl(bottle))}ml
                         </span>
                         <span
-                          className={`text-[11px] tabular-nums ${
-                            line.sell_all ? "text-white/80" : "text-[var(--muted)]"
+                          className={`text-xs tabular-nums ${
+                            line.sell_all ? "text-paper/80" : "text-muted"
                           }`}
                         >
                           {formatMmk(
@@ -1250,13 +1252,13 @@ export function SaleForm({
                           onClick={() => sellFullBottle(index, size)}
                         >
                           <span className="font-medium">
-                            Sealed · {formatMl(size)}ml
+                            Sealed {formatMl(size)}ml
                           </span>
                           <span
-                            className={`text-[11px] tabular-nums ${
+                            className={`text-xs tabular-nums ${
                               selected
-                                ? "text-white/80"
-                                : "text-[var(--muted)]"
+                                ? "text-paper/80"
+                                : "text-muted"
                             }`}
                           >
                             {canSell ? formatMmk(quote.price) : "Opened"}
@@ -1268,10 +1270,10 @@ export function SaleForm({
                   </div>
 
                   {leftQuote && !line.is_present ? (
-                    <div className="space-y-3 border border-dashed border-[var(--accent)] bg-[var(--canvas)] p-3">
+                    <div className="space-y-3 rounded-control bg-paper-2 p-4">
                       <p className={labelClass}>All left cost</p>
                       {bottle && splitBottleStock(bottle.ml_on_hand, bottle.bottle_size_ml).fullBottles > 0 ? (
-                        <p className="text-xs text-[var(--muted)]">
+                        <p className="text-xs text-muted">
                           Uses the opened bottle only.{" "}
                           {splitBottleStock(bottle.ml_on_hand, bottle.bottle_size_ml).fullBottles} ×{" "}
                           {formatMl(bottle.bottle_size_ml)}ml full stays in stock.
@@ -1300,12 +1302,12 @@ export function SaleForm({
                                     }}
                                   />
                                   {item.name}
-                                  <span className="text-xs text-[var(--muted)]">
+                                  <span className="text-xs text-muted">
                                     {item.quantity}
                                     {isLabourItem(item.name) ? " hr" : "×"}
                                   </span>
                                 </span>
-                                <span className={on ? undefined : "text-[var(--muted)] line-through"}>
+                                <span className={on ? undefined : "text-muted line-through"}>
                                   {formatMmk(item.total)}
                                 </span>
                               </label>
@@ -1346,17 +1348,17 @@ export function SaleForm({
                         </label>
                       </div>
                       {leftQuote.cost > 0 ? (
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--stroke)] pt-2 text-sm tabular-nums">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-2 text-sm tabular-nums">
                           <p>
                             Total cost {formatMmk(cogs)}
-                            <span className="ml-2 text-xs text-[var(--muted)]">
-                              20–25%: {formatMmk(priceAtMargin(cogs, 20))} –{" "}
+                            <span className="ml-2 text-xs text-muted">
+                              20 to 25%: {formatMmk(priceAtMargin(cogs, 20))} to{" "}
                               {formatMmk(priceAtMargin(cogs, 25))}
                             </span>
                           </p>
                           <button
                             type="button"
-                            className="text-xs text-[var(--accent)] underline"
+                            className="text-xs text-accent underline"
                             onClick={() =>
                               updateLine(index, {
                                 left: { ...left, useSaved: false },
@@ -1433,8 +1435,8 @@ export function SaleForm({
                     <p
                       className={`col-span-2 text-xs tabular-nums sm:col-span-1 sm:pb-2.5 ${
                         health === "below_cost" || health === "thin"
-                          ? "text-[var(--danger)]"
-                          : "text-[var(--muted)]"
+                          ? "text-error"
+                          : "text-muted"
                       }`}
                     >
                       {line.sell_all && cogs > 0 ? (
@@ -1443,46 +1445,46 @@ export function SaleForm({
                         </span>
                       ) : null}
                       {line.is_present
-                        ? `Present · cost ${cogs > 0 ? formatMmk(cogs) : "—"}`
+                        ? `Present, cost ${cogs > 0 ? formatMmk(cogs) : "—"}`
                         : !line.full_bottle && !line.sell_all && pack == null
                           ? "No bottle cost"
                           : line.sell_all
                             ? `Cost ${cogs > 0 ? formatMmk(cogs) : "—"}`
                             : `Margin ${formatMargin(margin)}${
-                              cogs > 0 ? ` · cost ${formatMmk(cogs)}` : ""
+                              cogs > 0 ? `, cost ${formatMmk(cogs)}` : ""
                             }`}
                       {!line.is_present && line.line_discount_mmk > 0
-                        ? ` · −${formatMmk(line.line_discount_mmk)}`
+                        ? `, −${formatMmk(line.line_discount_mmk)}`
                         : ""}
                     </p>
                   </div>
 
                   {health === "below_cost" || health === "thin" ? (
-                    <p className="text-xs text-[var(--danger)]">
+                    <p className="text-xs text-error">
                       {health === "below_cost"
-                        ? `Below cost — selling under ${formatMmk(cogs)} COGS.`
-                        : `Thin margin — under ${formatMmk(floor)} floor (cost + 25%).`}
+                        ? `Below cost: selling under ${formatMmk(cogs)} COGS.`
+                        : `Thin margin: under ${formatMmk(floor)} floor (cost + 25%).`}
                     </p>
                   ) : null}
 
                   <p
                     className={`text-xs ${
-                      shortStock ? "text-[var(--danger)]" : "text-[var(--muted)]"
+                      shortStock ? "text-error" : "text-muted"
                     }`}
                   >
                     Uses {formatMl(need)} ml
                     {bottle ? ` of ${formatMl(bottle.ml_on_hand)} ml on hand` : ""}
                     {line.is_present
-                      ? " · present (free pour)"
+                      ? ", present (free pour)"
                       : line.sell_all
                         ? left.bottleCharge > 0
-                          ? " · all left with original bottle"
-                          : " · all left"
+                          ? ", all left with original bottle"
+                          : ", all left"
                         : line.full_bottle
-                          ? " · sealed original / mini"
+                          ? ", sealed original / mini"
                           : line.with_cap
-                            ? " · decant with cap"
-                            : " · decant pour"}
+                            ? ", decant with cap"
+                            : ", decant pour"}
                     .
                   </p>
                 </div>
@@ -1512,12 +1514,12 @@ export function SaleForm({
       </section>
 
       {error ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error xl:col-start-2 xl:bg-paper-2 xl:px-4 xl:py-2" role="alert">
           {error}
         </p>
       ) : null}
 
-      <section className="border border-[var(--stroke)] bg-[var(--surface)] p-4 sm:p-5">
+      <section className="panel xl:col-start-2 xl:rounded-t-none xl:border-t xl:border-rule-2 xl:p-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block space-y-1.5">
             <span className={labelClass}>Order discount</span>
@@ -1543,23 +1545,23 @@ export function SaleForm({
             />
           </label>
         </div>
-        <div className="mt-3 space-y-1 text-sm">
-          <p className="flex justify-between gap-4 tabular-nums text-[var(--muted)]">
+        <div className="mt-4 space-y-1 border-t border-rule-2 pt-3 text-sm">
+          <p className="flex justify-between gap-4 tabular-nums text-muted">
             <span>Lines</span>
             <span>{formatMmk(gross)}</span>
           </p>
           {lineDiscountTotal > 0 ? (
-            <p className="flex justify-between gap-4 tabular-nums text-[var(--muted)]">
+            <p className="flex justify-between gap-4 tabular-nums text-muted">
               <span>Item discounts</span>
               <span>−{formatMmk(lineDiscountTotal)}</span>
             </p>
           ) : null}
-          <p className="flex justify-between gap-4 tabular-nums text-[var(--muted)]">
+          <p className="flex justify-between gap-4 tabular-nums text-muted">
             <span>Subtotal</span>
             <span>{formatMmk(subtotal)}</span>
           </p>
           {orderDiscount > 0 ? (
-            <p className="flex justify-between gap-4 tabular-nums text-[var(--muted)]">
+            <p className="flex justify-between gap-4 tabular-nums text-muted">
               <span>Order discount</span>
               <span>−{formatMmk(orderDiscount)}</span>
             </p>
@@ -1568,32 +1570,32 @@ export function SaleForm({
       </section>
 
       {marginWarnings.belowCost > 0 || marginWarnings.thin > 0 ? (
-        <p className="border border-[var(--danger)]/40 bg-[var(--surface)] px-4 py-3 text-sm text-[var(--danger)]">
+        <p className="rounded-card border border-error px-4 py-3 text-sm text-error xl:col-start-2 xl:mt-4">
           {marginWarnings.belowCost > 0
             ? `${marginWarnings.belowCost} line${
                 marginWarnings.belowCost === 1 ? "" : "s"
               } below cost`
             : null}
           {marginWarnings.belowCost > 0 && marginWarnings.thin > 0
-            ? " · "
+            ? ", "
             : null}
           {marginWarnings.thin > 0
             ? `${marginWarnings.thin} line${
                 marginWarnings.thin === 1 ? "" : "s"
               } under the margin floor`
             : null}
-          . You can still confirm — raise price or check the price list.
+          . You can still confirm. Raise price or check the price list.
         </p>
       ) : null}
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--stroke)] bg-[var(--surface)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm">
-        <div className="mx-auto flex max-w-3xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <div className="fixed inset-x-0 bottom-0 z-[var(--z-sticky)] border-t border-rule-2 bg-paper pb-[env(safe-area-inset-bottom)] lg:left-[var(--sidebar-w)]">
+        <div className="mx-auto flex max-w-[calc(var(--container)+2*var(--gutter))] flex-col gap-3 px-[var(--gutter)] py-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
+              <p className="stat-label">
                 Total
               </p>
-              <p className="font-[family-name:var(--font-display)] text-2xl tabular-nums leading-none">
+              <p className="stat-value">
                 {formatMmk(total)}
               </p>
             </div>
@@ -1611,7 +1613,7 @@ export function SaleForm({
                 {payNow ? (
                   <>
                     <select
-                      className={`${fieldClass} w-auto min-w-[9rem] py-2`}
+                      className={`${fieldClass} w-auto min-w-[9rem]`}
                       value={method}
                       onChange={(e) =>
                         setMethod(e.target.value as typeof method)
@@ -1627,13 +1629,13 @@ export function SaleForm({
                       )}
                     </select>
                     <label className="flex items-center gap-2 text-sm">
-                      <span className="text-[var(--muted)]">Fee</span>
+                      <span className="text-muted">Fee</span>
                       <input
                         type="number"
                         min="0"
                         step="1"
                         inputMode="numeric"
-                        className={`${fieldClass} w-24 py-2`}
+                        className={`${fieldClass} w-24`}
                         value={paymentFee || ""}
                         placeholder="0"
                         aria-label="Transaction fee"
@@ -1643,24 +1645,24 @@ export function SaleForm({
                       />
                     </label>
                     {paymentFee > 0 ? (
-                      <p className="text-xs tabular-nums text-[var(--muted)]">
+                      <p className="text-xs tabular-nums text-muted">
                         Actual {formatMmk(Math.max(0, total - paymentFee))}
                       </p>
                     ) : null}
                   </>
                 ) : (
-                  <p className="text-xs text-[var(--muted)]">Unpaid / COD</p>
+                  <p className="text-xs text-muted">Unpaid / COD</p>
                 )}
               </>
             ) : (
-              <p className="text-xs text-[var(--muted)]">
+              <p className="text-xs text-muted">
                 Payments stay as recorded. Balance updates after save.
               </p>
             )}
           </div>
           <button
             type="submit"
-            className={`${btnPrimaryClass} w-full sm:w-auto`}
+            className={`${btnPrimaryClass} w-full shrink-0 md:w-auto`}
             disabled={saving}
           >
             {saving

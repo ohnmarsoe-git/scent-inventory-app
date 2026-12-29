@@ -23,7 +23,7 @@ export function BottomNav() {
   }
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--stroke)] bg-[var(--surface)]/95 backdrop-blur md:hidden">
+    <nav aria-label="Quick" className="fixed inset-x-0 bottom-0 z-[var(--z-sticky-nav)] border-t border-rule bg-paper md:hidden">
       <ul className="mx-auto flex max-w-lg items-stretch justify-between px-1 pb-[env(safe-area-inset-bottom)]">
         {mobileNav.map((item) => {
           const active =
@@ -35,15 +35,16 @@ export function BottomNav() {
               <NavLink
                 href={item.href}
                 prefetch
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium",
-                  active ? "text-[var(--accent)]" : "text-[var(--muted)]",
+                  "flex min-h-14 flex-col items-center justify-center gap-1 whitespace-nowrap px-1 text-xs font-medium",
+                  active ? "text-accent-deep" : "text-muted",
                 )}
               >
                 <span
                   className={cn(
-                    "h-1 w-4 rounded-full",
-                    active ? "bg-[var(--accent)]" : "bg-transparent",
+                    "h-1 w-6 rounded-pill",
+                    active ? "bg-accent" : "bg-transparent",
                   )}
                 />
                 {item.label}
@@ -54,10 +55,10 @@ export function BottomNav() {
         <li className="flex-1">
           <button
             type="button"
-            className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium text-[var(--muted)]"
+            className="flex h-full min-h-14 w-full flex-col items-center justify-center gap-1 whitespace-nowrap px-1 text-xs font-medium text-muted"
             onClick={openMenu}
           >
-            <span className="h-1 w-4 rounded-full bg-transparent" />
+            <span className="h-1 w-6 rounded-pill bg-transparent" />
             Menu
           </button>
         </li>

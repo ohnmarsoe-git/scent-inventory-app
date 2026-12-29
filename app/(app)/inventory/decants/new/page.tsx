@@ -32,7 +32,7 @@ export default async function NewDecantPage() {
     }));
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="page page-narrow">
       <PageHeader
         title="New decant"
         description="Deducts liquid ml, creates decant units, and calculates COGS (perfume + packaging)."

@@ -130,9 +130,9 @@ function formatMl(ml: number) {
 }
 
 function marginTone(health: MarginHealth) {
-  if (health === "below_cost" || health === "thin") return "text-[var(--danger)]";
-  if (health === "ok") return "text-[var(--success)]";
-  return "text-[var(--muted)]";
+  if (health === "below_cost" || health === "thin") return "text-error";
+  if (health === "ok") return "text-success";
+  return "text-muted";
 }
 
 function sourceLabel(source: PriceSource) {
@@ -269,7 +269,7 @@ export function PriceListEditor({
   }
 
   function renderLeftEditor(perfume: PriceListPerfume, inputClass: string) {
-    if (!(perfume.quantityMl > 0)) return <span className="text-[var(--muted)]">—</span>;
+    if (!(perfume.quantityMl > 0)) return <span className="text-muted">None</span>;
     const quote = leftQuoteFor(perfume);
     return (
       <>
@@ -290,18 +290,18 @@ export function PriceListEditor({
           <LeftMlMargin price={quote.price} cost={quote.cost} />
         </div>
         {quote.cost > 0 ? (
-          <p className="text-[11px] tabular-nums text-[var(--muted)]">
+          <p className="text-xs tabular-nums text-muted">
             Cost {formatMmk(quote.cost)}
             <br />
-            20–25%: {formatMmk(quote.low)} – {formatMmk(quote.high)}
+            20 to 25%: {formatMmk(quote.low)} to {formatMmk(quote.high)}
           </p>
         ) : (
-          <p className="text-[11px] text-[var(--muted)]">No cost/ml</p>
+          <p className="text-xs text-muted">No cost/ml</p>
         )}
         {quote.custom && quote.suggested > 0 ? (
           <button
             type="button"
-            className="text-[11px] text-[var(--accent)] underline"
+            className="text-xs text-accent underline"
             onClick={() =>
               setLeftDrafts((prev) => {
                 const next = { ...prev };
@@ -521,18 +521,19 @@ export function PriceListEditor({
 
   return (
     <div className="space-y-4">
-      <div className="sticky top-[3.25rem] z-20 -mx-4 space-y-3 border-b border-[var(--stroke)] bg-[var(--canvas)]/95 px-4 py-3 backdrop-blur md:top-[3.5rem] lg:mx-0 lg:border lg:bg-[var(--surface)] lg:px-4">
+      <div className="z-[var(--z-sticky)] -mx-[var(--gutter)] space-y-3 border-b border-rule bg-paper px-[var(--gutter)] py-3 md:sticky md:top-[var(--header-h)] lg:mx-0 lg:px-0">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
             <input
               type="search"
               className={`${fieldClass} sm:max-w-sm`}
               placeholder="Search scent…"
+              aria-label="Search scent"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               autoFocus
             />
-            <label className="flex min-h-11 items-center gap-2 text-sm text-[var(--ink-soft)]">
+            <label className="flex min-h-11 items-center gap-2 text-sm text-ink-2">
               <input
                 type="checkbox"
                 className="h-4 w-4"
@@ -541,20 +542,20 @@ export function PriceListEditor({
               />
               Sold out
               {soldOutCount > 0 ? (
-                <span className="text-[var(--muted)]">({soldOutCount})</span>
+                <span className="text-muted">({soldOutCount})</span>
               ) : null}
             </label>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex overflow-hidden border border-[var(--stroke)]">
+            <div className="flex gap-1 rounded-card bg-paper-2 p-1">
               <button
                 type="button"
                 className={cn(
-                  "min-h-11 px-3 text-sm font-medium",
+                  "chip",
                   mode === "check"
-                    ? "bg-[var(--ink)] text-white"
-                    : "bg-[var(--surface)] text-[var(--ink-soft)]",
+                    ? "chip-on"
+                    : "border-transparent bg-transparent",
                 )}
                 onClick={() => setMode("check")}
               >
@@ -563,10 +564,10 @@ export function PriceListEditor({
               <button
                 type="button"
                 className={cn(
-                  "min-h-11 border-l border-[var(--stroke)] px-3 text-sm font-medium",
+                  "chip",
                   mode === "edit"
-                    ? "bg-[var(--ink)] text-white"
-                    : "bg-[var(--surface)] text-[var(--ink-soft)]",
+                    ? "chip-on"
+                    : "border-transparent bg-transparent",
                 )}
                 onClick={() => setMode("edit")}
               >
@@ -587,9 +588,9 @@ export function PriceListEditor({
         </div>
 
         {mode === "edit" ? (
-          <div className="flex flex-col gap-2 border border-[var(--stroke)] bg-[var(--surface)] p-3 sm:flex-row sm:flex-wrap sm:items-end">
+          <div className="flex flex-col gap-2 rounded-card bg-paper-2 p-3 sm:flex-row sm:flex-wrap sm:items-end">
             <label className="block min-w-[7rem] space-y-1">
-              <span className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+              <span className="stat-label">
                 Bump %
               </span>
               <input
@@ -602,7 +603,7 @@ export function PriceListEditor({
               />
             </label>
             <label className="block min-w-[10rem] flex-1 space-y-1">
-              <span className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+              <span className="stat-label">
                 Brand
               </span>
               <select
@@ -626,22 +627,22 @@ export function PriceListEditor({
             >
               Apply bump
             </button>
-            <p className="w-full text-xs text-[var(--muted)] sm:w-auto sm:flex-1">
+            <p className="w-full text-xs text-muted sm:w-auto sm:flex-1">
               Uses current filter + size chips. Then Save prices.
             </p>
           </div>
         ) : null}
         {bumpMessage ? (
-          <p className="text-sm text-[var(--success)]">{bumpMessage}</p>
+          <p className="text-sm text-success">{bumpMessage}</p>
         ) : null}
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
+          <span className="stat-label">
             Size
           </span>
           <button
             type="button"
-            className={sizeFilter === "all" ? btnPrimaryClass : btnSecondaryClass}
+            className={sizeFilter === "all" ? "chip chip-on" : "chip"}
             onClick={() => setSizeFilter("all")}
           >
             All
@@ -651,7 +652,7 @@ export function PriceListEditor({
               key={size}
               type="button"
               className={
-                sizeFilter === size ? btnPrimaryClass : btnSecondaryClass
+                sizeFilter === size ? "chip chip-on" : "chip"
               }
               onClick={() => setSizeFilter(size)}
             >
@@ -660,35 +661,36 @@ export function PriceListEditor({
           ))}
           <button
             type="button"
-            className={sizeFilter === "left" ? btnPrimaryClass : btnSecondaryClass}
+            className={sizeFilter === "left" ? "chip chip-on" : "chip"}
             onClick={() => setSizeFilter("left")}
           >
             Left ml
           </button>
-          <span className="ml-auto text-sm text-[var(--muted)]">
+          <span className="ml-auto text-sm text-muted">
             {filtered.length} scent{filtered.length === 1 ? "" : "s"}
           </span>
         </div>
       </div>
 
+      <div className="grid items-start gap-3 lg:grid-cols-2 lg:[&>*:only-child]:col-span-2 lg:[&>details[open]]:col-span-2">
       <details
-        className="border border-[var(--stroke)] bg-[var(--surface)]"
+        className="disclosure"
         open={mode === "edit"}
       >
-        <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-[var(--ink)]">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-ink">
           Bottle + tools cost
-          <span className="ml-2 font-normal text-[var(--muted)]">
+          <span className="ml-2 font-normal text-muted">
             {mode === "edit" ? "(edit for margin %)" : "(per ml total)"}
           </span>
         </summary>
-        <div className="space-y-4 border-t border-[var(--stroke)] p-4">
+        <div className="space-y-4 border-t border-rule p-4">
           <div className="space-y-2">
-            <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
+            <p className="stat-label">
               Total packaging cost (bottle + tools)
             </p>
-            <p className="text-xs text-[var(--muted)]">
+            <p className="text-xs text-muted">
               Used for margin on the price list. Cap is separate and optional on
-              a sale — it does not change these list prices.
+              a sale. It does not change these list prices.
             </p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
               {BOTTLE_COST_SIZES.map((size) => {
@@ -700,15 +702,15 @@ export function PriceListEditor({
                 return (
                   <div
                     key={size}
-                    className="border border-[var(--stroke)] bg-[var(--canvas)] px-3 py-2"
+                    className="border-t border-rule-2 pt-2"
                   >
-                    <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                    <p className="stat-label">
                       {size}ml
                     </p>
-                    <p className="mt-1 text-base font-medium tabular-nums text-[var(--ink)]">
+                    <p className="mt-1 text-base font-medium tabular-nums text-ink">
                       {total != null ? formatMmk(total) : "—"}
                     </p>
-                    <p className="mt-0.5 text-[11px] tabular-nums text-[var(--muted)]">
+                    <p className="mt-0.5 text-xs tabular-nums text-muted">
                       {bottle && bottle > 0
                         ? `Bottle ${formatMmk(bottle)}`
                         : "No bottle"}
@@ -721,10 +723,10 @@ export function PriceListEditor({
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
+            <p className="stat-label">
               Cap / twist bottle (optional on sale)
             </p>
-            <p className="text-xs text-[var(--muted)]">
+            <p className="text-xs text-muted">
               Does not change the price list. On a sale, tick Cap only when the
               customer wants it. Use category Cap or Twist bottle. Put the extra
               cost here (difference vs normal bottle), not the full purchase
@@ -735,22 +737,22 @@ export function PriceListEditor({
                 {capItems.map((item) => (
                   <li
                     key={item.id}
-                    className="flex items-baseline justify-between gap-3 border border-[var(--stroke)] bg-[var(--canvas)] px-3 py-2 text-sm"
+                    className="flex items-baseline justify-between gap-3 border-b border-rule-2 py-2 text-sm"
                   >
                     <span>
                       {item.name}
-                      <span className="ml-2 text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                      <span className="ml-2 stat-label">
                         {item.sizeMl != null ? `${item.sizeMl}ml` : "all sizes"}
                       </span>
                     </span>
-                    <span className="shrink-0 tabular-nums text-[var(--ink)]">
+                    <span className="shrink-0 tabular-nums text-ink">
                       +{formatMmk(item.unitCost)}
                     </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-[var(--muted)]">
+              <p className="text-sm text-muted">
                 No Cap / Twist bottle items yet. Add under Consumables.
               </p>
             )}
@@ -760,12 +762,12 @@ export function PriceListEditor({
                 return (
                   <div
                     key={size}
-                    className="border border-[var(--stroke)] bg-[var(--canvas)] px-3 py-2"
+                    className="border-t border-rule-2 pt-2"
                   >
-                    <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                    <p className="stat-label">
                       {size}ml add-on
                     </p>
-                    <p className="mt-1 text-sm tabular-nums text-[var(--ink)]">
+                    <p className="mt-1 text-sm tabular-nums text-ink">
                       {extra > 0 ? `+${formatMmk(extra)}` : "—"}
                     </p>
                   </div>
@@ -775,7 +777,7 @@ export function PriceListEditor({
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
+            <p className="stat-label">
               Tools cost
             </p>
             {tools.length ? (
@@ -790,7 +792,7 @@ export function PriceListEditor({
                         disabled={mode !== "edit"}
                       />
                       <span>{tool.name}</span>
-                      <span className="tabular-nums text-[var(--muted)]">
+                      <span className="tabular-nums text-muted">
                         {formatMmk(tool.unitCost)}
                       </span>
                     </label>
@@ -798,22 +800,22 @@ export function PriceListEditor({
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-[var(--muted)]">
+              <p className="text-sm text-muted">
                 No tool items yet. Add under Consumables, then tick here.
               </p>
             )}
             <p className="text-sm tabular-nums">
               {packaging.shared > 0
                 ? `Tools ${formatMmk(packaging.shared)} per vial on selected sizes`
-                : "Tools 0 — nothing ticked"}
+                : "Tools 0, nothing ticked"}
             </p>
             <div className="space-y-2 pt-1">
-              <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
+              <p className="stat-label">
                 Apply tools to sizes
               </p>
               {mode === "edit" ? (
-                <p className="text-xs text-[var(--muted)]">
-                  Leave 2ml unticked for discovery sets — one syringe pours many
+                <p className="text-xs text-muted">
+                  Leave 2ml unticked for discovery sets: one syringe pours many
                   vials, so do not charge syringe on every 2ml.
                 </p>
               ) : null}
@@ -838,11 +840,11 @@ export function PriceListEditor({
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
+            <p className="stat-label">
               Normal bottle price
             </p>
-            <p className="text-xs text-[var(--muted)]">
-              Includes 2ml for bundle sets. Enter bottle only — tools are added
+            <p className="text-xs text-muted">
+              Includes 2ml for bundle sets. Enter bottle only. Tools are added
               above in the per-ml total.
             </p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -854,15 +856,15 @@ export function PriceListEditor({
                   return (
                     <div
                       key={size}
-                      className="border border-[var(--stroke)] bg-[var(--canvas)] px-3 py-2"
+                      className="border-t border-rule-2 pt-2"
                     >
-                      <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                      <p className="stat-label">
                         {size}ml
                       </p>
-                      <p className="mt-1 text-sm tabular-nums text-[var(--ink)]">
+                      <p className="mt-1 text-sm tabular-nums text-ink">
                         {bottle && bottle > 0 ? formatMmk(bottle) : "—"}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[var(--muted)]">
+                      <p className="mt-0.5 text-xs text-muted">
                         {stock && stock > 0
                           ? `Stock ${formatMmk(stock)}`
                           : "No stock bottle"}
@@ -872,7 +874,7 @@ export function PriceListEditor({
                 }
                 return (
                   <label key={size} className="block space-y-1">
-                    <span className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                    <span className="stat-label">
                       {size}ml
                     </span>
                     <input
@@ -891,12 +893,12 @@ export function PriceListEditor({
                         }));
                       }}
                     />
-                    <span className="block text-[11px] text-[var(--muted)]">
+                    <span className="block text-xs text-muted">
                       {stock && stock > 0
                         ? `Stock cost ${formatMmk(stock)}`
                         : "No stock bottle"}
                       {withTools && packaging.shared > 0
-                        ? ` · + tools ${formatMmk(packaging.shared)}`
+                        ? `, + tools ${formatMmk(packaging.shared)}`
                         : ""}
                     </span>
                   </label>
@@ -916,49 +918,38 @@ export function PriceListEditor({
                 {costPending ? "Saving…" : "Save tools and bottles"}
               </button>
               {costError ? (
-                <p className="text-sm text-[var(--danger)]" role="alert">
+                <p className="text-sm text-error" role="alert">
                   {costError}
                 </p>
               ) : null}
               {costMessage ? (
-                <p className="text-sm text-[var(--success)]" role="status">
+                <p className="text-sm text-success" role="status">
                   {costMessage}
                 </p>
               ) : null}
             </div>
           ) : (
-            <p className="text-xs text-[var(--muted)]">
+            <p className="text-xs text-muted">
               Switch to Edit to change tools and bottle prices.
             </p>
           )}
         </div>
       </details>
 
-      {error ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {message ? (
-        <p className="text-sm text-[var(--success)]" role="status">
-          {message}
-        </p>
-      ) : null}
-
       {showLeft ? (
         <details
-          className="border border-[var(--stroke)] bg-[var(--surface)]"
+          className="disclosure"
           open={mode === "edit" || sizeFilter === "left"}
         >
-          <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-[var(--ink)]">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-ink">
             Left ml pricing
-            <span className="ml-2 font-normal text-[var(--muted)]">
+            <span className="ml-2 font-normal text-muted">
               ({leftPricing.marginPercent}% margin)
             </span>
           </summary>
-          <div className="space-y-3 border-t border-[var(--stroke)] p-4">
+          <div className="space-y-3 border-t border-rule p-4">
             {!leftMl.available ? (
-              <p className="text-xs text-[var(--danger)]">{LEFT_ML_MIGRATION_HINT}</p>
+              <p className="text-xs text-error">{LEFT_ML_MIGRATION_HINT}</p>
             ) : null}
             <LeftMlSettings
               choices={leftMl.choices}
@@ -966,7 +957,7 @@ export function PriceListEditor({
               editable={mode === "edit"}
               onChange={setLeftPricing}
             />
-            <p className="text-xs text-[var(--muted)]">
+            <p className="text-xs text-muted">
               {mode === "edit"
                 ? "Edit any Left ml price below, then Save prices. An edited price lasts until that scent's stock changes."
                 : "Switch to Edit to change these costs or a Left ml price."}
@@ -975,8 +966,21 @@ export function PriceListEditor({
         </details>
       ) : null}
 
+      </div>
+
+      {error ? (
+        <p className="text-sm text-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {message ? (
+        <p className="text-sm text-success" role="status">
+          {message}
+        </p>
+      ) : null}
+
       {!filtered.length ? (
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-muted">
           {sizeFilter === "left"
             ? "No scents with liquid left match."
             : showSoldOut
@@ -984,31 +988,38 @@ export function PriceListEditor({
               : "No Decant pour scents match. Set Price list to Decant pour or Both on Inventory → Perfumes, or tick Sold out for empty Both-channel bottles."}
         </p>
       ) : mode === "check" ? (
-        <div className="overflow-hidden border border-[var(--stroke)] bg-[var(--surface)]">
-          <ul className="divide-y divide-[var(--stroke)]">
+        <div className="rows border-b border-rule">
+          {!singleColumn ? (
+            <div aria-hidden="true" className="hidden gap-x-6 border-b border-rule bg-paper-2 px-3 py-2 text-xs font-semibold text-ink-2 lg:grid lg:grid-cols-5">
+              {visibleSizes.map((size) => (
+                <span key={size}>{size}ml</span>
+              ))}
+            </div>
+          ) : null}
+          <ul className="divide-y divide-rule">
             {filtered.map((perfume) => {
               const soldOut = !(perfume.quantityMl > 0);
               const left = leftQuoteFor(perfume);
               return (
                 <li
                   key={perfume.id}
-                  className="px-3 py-3 sm:px-4 sm:py-3.5"
+                  className="py-4 lg:px-3"
                 >
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <p
                       className={cn(
-                        "text-base font-medium sm:text-lg",
-                        soldOut && "text-[var(--muted)]",
+                        "text-lg font-semibold leading-tight",
+                        soldOut && "text-muted",
                       )}
                     >
                       {perfume.label}
                     </p>
                     {soldOut ? (
-                      <span className="inline-flex border border-[var(--danger)] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-[var(--danger)]">
+                      <span className="tag text-error">
                         Sold out
                       </span>
                     ) : (
-                      <span className="text-xs tabular-nums text-[var(--muted)]">
+                      <span className="text-xs tabular-nums text-muted">
                         {stockLabel(perfume)}
                       </span>
                     )}
@@ -1016,7 +1027,7 @@ export function PriceListEditor({
 
                   <div
                     className={cn(
-                      "mt-3 grid gap-2",
+                      "mt-3 grid gap-x-6 gap-y-3",
                       singleColumn
                         ? "grid-cols-1 max-w-xs"
                         : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5",
@@ -1037,19 +1048,18 @@ export function PriceListEditor({
                         <div
                           key={size}
                           className={cn(
-                            "border border-[var(--stroke)] bg-[var(--canvas)] px-3 py-2.5",
-                            visibleSizes.length === 1 && "sm:px-4 sm:py-3",
+                            "min-w-0",
                           )}
                         >
-                          <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                          <p className={cn("stat-label", !singleColumn && "lg:sr-only")}>
                             {size}ml
                           </p>
                           <p
                             className={cn(
-                              "mt-1 font-[family-name:var(--font-display)] tabular-nums tracking-[-0.02em] text-[var(--ink)]",
+                              "mt-1 font-semibold tabular-nums text-ink",
                               visibleSizes.length === 1
-                                ? "text-3xl"
-                                : "text-xl sm:text-2xl",
+                                ? "text-2xl tracking-display"
+                                : "text-base lg:mt-0",
                             )}
                           >
                             {amount > 0 ? formatMmk(amount) : "—"}
@@ -1066,7 +1076,7 @@ export function PriceListEditor({
                           ) : null}
                           {info.health === "below_cost" ||
                           info.health === "thin" ? (
-                            <p className="mt-0.5 text-[11px] text-[var(--danger)]">
+                            <p className="mt-0.5 text-xs text-error">
                               {info.health === "below_cost"
                                 ? "Below cost"
                                 : `Floor ${formatMmk(info.floor)}`}
@@ -1077,27 +1087,27 @@ export function PriceListEditor({
                     })}
                   </div>
                   {showLeft && !soldOut ? (
-                    <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1 border border-dashed border-[var(--accent)] bg-[var(--canvas)] px-3 py-2.5">
-                      <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
-                        All left · {formatMl(left.ml)}ml
+                    <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-control bg-paper-2 px-3 py-2">
+                      <p className="stat-label">
+                        All left {formatMl(left.ml)}ml
                       </p>
                       <p
                         className={cn(
-                          "font-[family-name:var(--font-display)] tabular-nums tracking-[-0.02em] text-[var(--ink)]",
-                          singleColumn ? "text-3xl" : "text-xl",
+                          "font-semibold tabular-nums tracking-display text-ink",
+                          singleColumn ? "text-2xl" : "text-base",
                         )}
                       >
                         {left.price > 0 ? formatMmk(left.price) : "—"}
                       </p>
                       <LeftMlMargin price={left.price} cost={left.cost} />
                       {left.cost > 0 ? (
-                        <p className="text-[11px] tabular-nums text-[var(--muted)] sm:ml-auto">
-                          Cost {formatMmk(left.cost)} · 20–25%: {formatMmk(left.low)} –{" "}
+                        <p className="text-xs tabular-nums text-muted sm:ml-auto">
+                          Cost {formatMmk(left.cost)}, 20 to 25%: {formatMmk(left.low)} to{" "}
                           {formatMmk(left.high)}
-                          {left.custom ? " · Edited" : ""}
+                          {left.custom ? ", edited" : ""}
                         </p>
                       ) : (
-                        <p className="text-[11px] text-[var(--muted)]">No cost/ml</p>
+                        <p className="text-xs text-muted">No cost/ml</p>
                       )}
                     </div>
                   ) : null}
@@ -1108,20 +1118,20 @@ export function PriceListEditor({
         </div>
       ) : (
         <>
-          <div className="hidden overflow-x-auto border border-[var(--stroke)] bg-[var(--surface)] md:block">
+          <div className="table-wrap hidden md:block">
             <table className="w-full min-w-[40rem] text-left text-sm">
-              <thead className="sticky top-0 border-b border-[var(--stroke)] bg-[var(--surface)] text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+              <thead className="sticky top-0">
                 <tr>
-                  <th className="sticky left-0 bg-[var(--surface)] px-3 py-3 font-medium">
+                  <th className="sticky left-0 bg-paper-2 px-3 py-2 font-semibold">
                     Scent
                   </th>
                   {visibleSizes.map((size) => (
-                    <th key={size} className="px-2 py-3 font-medium">
+                    <th key={size} className="px-2 py-2 font-semibold">
                       {size}ml
                     </th>
                   ))}
                   {showLeft ? (
-                    <th className="px-2 py-3 font-medium">Left ml</th>
+                    <th className="px-2 py-2 font-semibold">Left ml</th>
                   ) : null}
                 </tr>
               </thead>
@@ -1131,22 +1141,22 @@ export function PriceListEditor({
                   return (
                     <tr
                       key={perfume.id}
-                      className="border-b border-[var(--stroke)] last:border-0"
+                      className="border-b border-rule last:border-0"
                     >
-                      <td className="sticky left-0 bg-[var(--surface)] px-3 py-2 font-medium">
+                      <td className="sticky left-0 bg-paper px-3 py-2 font-medium">
                         <span
                           className={
-                            soldOut ? "text-[var(--muted)]" : undefined
+                            soldOut ? "text-muted" : undefined
                           }
                         >
                           {perfume.label}
                         </span>
                         {soldOut ? (
-                          <span className="ml-2 inline-flex border border-[var(--danger)] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-[var(--danger)]">
+                          <span className="ml-2 tag text-error">
                             Sold out
                           </span>
                         ) : (
-                          <span className="ml-2 text-[11px] font-normal tabular-nums text-[var(--muted)]">
+                          <span className="ml-2 text-xs font-normal tabular-nums text-muted">
                             {stockLabel(perfume)}
                           </span>
                         )}
@@ -1168,7 +1178,7 @@ export function PriceListEditor({
                               min="0"
                               step="1"
                               inputMode="numeric"
-                              className="w-full min-w-[5.5rem] border border-[var(--stroke)] bg-[var(--canvas)] px-2 py-1.5 tabular-nums outline-none focus:border-[var(--accent)]"
+                              className="w-full min-w-[5.5rem] field px-2 tabular-nums"
                               value={raw}
                               placeholder="—"
                               onChange={(e) =>
@@ -1187,14 +1197,14 @@ export function PriceListEditor({
                             ) : null}
                             {info.health === "below_cost" ||
                             info.health === "thin" ? (
-                              <p className="text-[11px] text-[var(--danger)]">
+                              <p className="text-xs text-error">
                                 {info.health === "below_cost"
                                   ? "Below cost"
                                   : `Floor ${formatMmk(info.floor)}`}
                               </p>
                             ) : null}
                             {source ? (
-                              <p className="text-[11px] text-[var(--muted)]">
+                              <p className="text-xs text-muted">
                                 {source}
                               </p>
                             ) : null}
@@ -1205,7 +1215,7 @@ export function PriceListEditor({
                         <td className="min-w-[8rem] px-2 py-1.5 align-top">
                           {renderLeftEditor(
                             perfume,
-                            "w-full min-w-[5.5rem] border border-[var(--stroke)] bg-[var(--canvas)] px-2 py-1.5 tabular-nums outline-none focus:border-[var(--accent)]",
+                            "w-full min-w-[5.5rem] field px-2 tabular-nums",
                           )}
                         </td>
                       ) : null}
@@ -1216,31 +1226,31 @@ export function PriceListEditor({
             </table>
           </div>
 
-          <div className="space-y-3 md:hidden">
+          <div className="rows md:hidden">
             {filtered.map((perfume) => {
               const soldOut = !(perfume.quantityMl > 0);
               return (
                 <div
                   key={perfume.id}
-                  className="border border-[var(--stroke)] bg-[var(--surface)] p-3"
+                  className="row block"
                 >
                   <p className="font-medium">
-                    <span className={soldOut ? "text-[var(--muted)]" : undefined}>
+                    <span className={soldOut ? "text-muted" : undefined}>
                       {perfume.label}
                     </span>
                     {soldOut ? (
-                      <span className="ml-2 inline-flex border border-[var(--danger)] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-[var(--danger)]">
+                      <span className="ml-2 tag text-error">
                         Sold out
                       </span>
                     ) : (
-                      <span className="ml-2 text-[11px] font-normal tabular-nums text-[var(--muted)]">
+                      <span className="ml-2 text-xs font-normal tabular-nums text-muted">
                         {stockLabel(perfume)}
                       </span>
                     )}
                   </p>
                   <div
                     className={cn(
-                      "mt-3 grid gap-2",
+                      "mt-3 grid gap-x-6 gap-y-3",
                       singleColumn
                         ? "grid-cols-1"
                         : "grid-cols-2",
@@ -1257,12 +1267,12 @@ export function PriceListEditor({
                       );
                       return (
                         <label key={size} className="block space-y-1">
-                          <span className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                          <span className="stat-label">
                             {size}ml
                             {info.label ? (
                               <span
                                 className={cn(
-                                  "ml-1 text-sm font-medium normal-case tracking-normal",
+                                  "ml-1 text-sm font-medium",
                                   marginTone(info.health),
                                 )}
                               >
@@ -1284,7 +1294,7 @@ export function PriceListEditor({
                           />
                           {info.health === "below_cost" ||
                           info.health === "thin" ? (
-                            <span className="block text-[11px] text-[var(--danger)]">
+                            <span className="block text-xs text-error">
                               {info.health === "below_cost"
                                 ? "Below cost"
                                 : `Floor ${formatMmk(info.floor)}`}
@@ -1295,7 +1305,7 @@ export function PriceListEditor({
                     })}
                     {showLeft && !soldOut ? (
                       <div className="space-y-1">
-                        <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                        <p className="stat-label">
                           Left {formatMl(stockSplit(perfume).leftMl)}ml
                         </p>
                         {renderLeftEditor(perfume, fieldClass)}

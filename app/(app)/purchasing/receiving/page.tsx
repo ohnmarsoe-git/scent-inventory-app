@@ -67,7 +67,7 @@ export default async function ReceivingHubPage({ searchParams }: PageProps) {
   const receiptsTotal = count ?? 0;
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8">
+    <div className="page">
       <PageHeader
         title="Receiving"
         description="Receive ordered perfume into liquid stock."
@@ -76,7 +76,7 @@ export default async function ReceivingHubPage({ searchParams }: PageProps) {
       />
 
       <section className="space-y-3">
-        <h2 className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
+        <h2 className="section-title">
           Ready to receive
         </h2>
         {!openOrders?.length ? (
@@ -86,17 +86,17 @@ export default async function ReceivingHubPage({ searchParams }: PageProps) {
           />
         ) : (
           <>
-            <div className="hidden overflow-hidden border border-[var(--stroke)] bg-[var(--surface)] md:block">
+            <div className="table-wrap hidden md:block">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-[var(--stroke)] text-xs uppercase tracking-[0.12em] text-[var(--muted)]">
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 font-medium">PO</th>
-                    <th className="px-4 py-3 font-medium">Item</th>
-                    <th className="px-4 py-3 font-medium">Supplier</th>
-                    <th className="px-4 py-3 font-medium">Date</th>
-                    <th className="px-4 py-3 font-medium">Total</th>
-                    <th className="px-4 py-3 font-medium">Status</th>
-                    <th className="px-4 py-3 font-medium" />
+                    <th className="px-3 py-2 font-semibold">PO</th>
+                    <th className="px-3 py-2 font-semibold">Item</th>
+                    <th className="px-3 py-2 font-semibold">Supplier</th>
+                    <th className="px-3 py-2 font-semibold">Date</th>
+                    <th className="px-3 py-2 font-semibold">Total</th>
+                    <th className="px-3 py-2 font-semibold">Status</th>
+                    <th className="px-3 py-2 font-semibold" />
                   </tr>
                 </thead>
                 <tbody>
@@ -107,27 +107,27 @@ export default async function ReceivingHubPage({ searchParams }: PageProps) {
                     return (
                       <tr
                         key={order.id}
-                        className="border-b border-[var(--stroke)] last:border-0"
+                        className="border-b border-rule last:border-0"
                       >
-                        <td className="px-4 py-3 font-medium">
+                        <td className="px-3 py-3 font-medium">
                           {order.po_number}
                         </td>
-                        <td className="max-w-[16rem] px-4 py-3">
+                        <td className="max-w-[16rem] px-3 py-3">
                           {itemNames(order.purchase_order_items, "quantity")}
                         </td>
-                        <td className="px-4 py-3 text-[var(--muted)]">
+                        <td className="px-3 py-3 text-muted">
                           {supplierName}
                         </td>
-                        <td className="px-4 py-3 text-[var(--muted)]">
+                        <td className="px-3 py-3 text-muted">
                           {order.order_date}
                         </td>
-                        <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                        <td className="px-3 py-3 tabular-nums text-muted">
                           {formatMmk(Number(order.total_mmk))}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-3 py-3">
                           <PoStatusPill status={order.status} />
                         </td>
-                        <td className="px-4 py-3 text-right">
+                        <td className="px-3 py-3 text-right">
                           <div className="flex justify-end gap-2">
                             <Link
                               href={`/purchasing/orders/${order.id}`}
@@ -150,7 +150,7 @@ export default async function ReceivingHubPage({ searchParams }: PageProps) {
               </table>
             </div>
 
-            <div className="space-y-3 md:hidden">
+            <div className="rows md:hidden">
               {openOrders.map((order) => {
                 const supplierName =
                   asOne(order.suppliers as { name?: string } | null)?.name ??
@@ -158,7 +158,7 @@ export default async function ReceivingHubPage({ searchParams }: PageProps) {
                 return (
                   <div
                     key={order.id}
-                    className="border border-[var(--stroke)] bg-[var(--surface)] p-4"
+                    className="row block"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -166,8 +166,8 @@ export default async function ReceivingHubPage({ searchParams }: PageProps) {
                         <p className="mt-1 text-sm">
                           {itemNames(order.purchase_order_items, "quantity")}
                         </p>
-                        <p className="mt-1 text-sm text-[var(--muted)]">
-                          {supplierName} · {order.order_date} ·{" "}
+                        <p className="mt-1 text-sm text-muted">
+                          {supplierName}, {order.order_date},{" "}
                           {formatMmk(Number(order.total_mmk))}
                         </p>
                       </div>
@@ -196,22 +196,22 @@ export default async function ReceivingHubPage({ searchParams }: PageProps) {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
+        <h2 className="section-title">
           Recent receipts
         </h2>
         {!recentReceipts?.length ? (
-          <p className="text-sm text-[var(--muted)]">No receipts yet.</p>
+          <p className="text-sm text-muted">No receipts yet.</p>
         ) : (
           <>
-            <div className="hidden overflow-hidden border border-[var(--stroke)] bg-[var(--surface)] md:block">
+            <div className="table-wrap hidden md:block">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-[var(--stroke)] text-xs uppercase tracking-[0.12em] text-[var(--muted)]">
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 font-medium">Receipt</th>
-                    <th className="px-4 py-3 font-medium">PO</th>
-                    <th className="px-4 py-3 font-medium">Item</th>
-                    <th className="px-4 py-3 font-medium">Received</th>
-                    <th className="px-4 py-3 font-medium">Notes</th>
+                    <th className="px-3 py-2 font-semibold">Receipt</th>
+                    <th className="px-3 py-2 font-semibold">PO</th>
+                    <th className="px-3 py-2 font-semibold">Item</th>
+                    <th className="px-3 py-2 font-semibold">Received</th>
+                    <th className="px-3 py-2 font-semibold">Notes</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -223,24 +223,24 @@ export default async function ReceivingHubPage({ searchParams }: PageProps) {
                     return (
                       <tr
                         key={receipt.id}
-                        className="border-b border-[var(--stroke)] last:border-0"
+                        className="border-b border-rule last:border-0"
                       >
-                        <td className="px-4 py-3 font-medium">
+                        <td className="px-3 py-3 font-medium">
                           {receipt.receipt_number}
                         </td>
-                        <td className="px-4 py-3 text-[var(--muted)]">
+                        <td className="px-3 py-3 text-muted">
                           {poNumber}
                         </td>
-                        <td className="max-w-[16rem] px-4 py-3">
+                        <td className="max-w-[16rem] px-3 py-3">
                           {itemNames(
                             receipt.purchase_receipt_items,
                             "quantity_bottles",
                           )}
                         </td>
-                        <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                        <td className="px-3 py-3 tabular-nums text-muted">
                           {formatReceivedDate(receipt.received_at)}
                         </td>
-                        <td className="px-4 py-3 text-[var(--muted)]">
+                        <td className="px-3 py-3 text-muted">
                           {receipt.notes?.trim() || "—"}
                         </td>
                       </tr>
@@ -250,7 +250,7 @@ export default async function ReceivingHubPage({ searchParams }: PageProps) {
               </table>
             </div>
 
-            <div className="space-y-3 md:hidden">
+            <div className="rows md:hidden">
               {recentReceipts.map((receipt) => {
                 const poNumber =
                   asOne(
@@ -259,12 +259,12 @@ export default async function ReceivingHubPage({ searchParams }: PageProps) {
                 return (
                   <div
                     key={receipt.id}
-                    className="border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm"
+                    className="row block text-sm"
                   >
                     <p className="font-medium">
                       {receipt.receipt_number}{" "}
-                      <span className="font-normal text-[var(--muted)]">
-                        · {poNumber}
+                      <span className="font-normal text-muted">
+                        {poNumber}
                       </span>
                     </p>
                     <p className="mt-1">
@@ -273,10 +273,10 @@ export default async function ReceivingHubPage({ searchParams }: PageProps) {
                         "quantity_bottles",
                       )}
                     </p>
-                    <p className="mt-1 text-[var(--muted)]">
+                    <p className="mt-1 text-muted">
                       {formatReceivedDate(receipt.received_at)}
                       {receipt.notes?.trim()
-                        ? ` · ${receipt.notes.trim()}`
+                        ? `, ${receipt.notes.trim()}`
                         : ""}
                     </p>
                   </div>

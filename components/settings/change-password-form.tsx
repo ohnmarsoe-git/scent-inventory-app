@@ -45,7 +45,7 @@ export function ChangePasswordForm() {
 
   return (
     <form
-      className="space-y-4 border border-[var(--stroke)] bg-[var(--surface)] p-4"
+      className="space-y-4 panel"
       onSubmit={onSubmit}
     >
       <label className="block space-y-1.5">
@@ -75,12 +75,12 @@ export function ChangePasswordForm() {
       </label>
 
       {error ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {error}
         </p>
       ) : null}
       {message ? (
-        <p className="text-sm text-[var(--success)]" role="status">
+        <p className="text-sm text-success" role="status">
           {message}
         </p>
       ) : null}

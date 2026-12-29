@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 
 import { setPurchaseOrderDeposit } from "@/lib/actions/purchasing";
 import { moneyLeft } from "@/lib/domain/preorder";
-import { btnPrimaryClass, btnSecondaryClass, fieldClass, formatMmk, labelClass } from "@/lib/ui";
+import { btnPrimaryClass, fieldClass, formatMmk, labelClass } from "@/lib/ui";
 
 type DepositFormProps = {
   orderId: string;
@@ -36,17 +36,17 @@ export function DepositForm({ orderId, totalMmk, paidMmk }: DepositFormProps) {
 
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3">
         <div>
-          <p className="text-[var(--muted)]">Paid so far</p>
+          <p className="text-muted">Paid so far</p>
           <p className="mt-1 font-medium tabular-nums">{formatMmk(paidMmk)}</p>
         </div>
         <div>
-          <p className="text-[var(--muted)]">Left to pay</p>
+          <p className="text-muted">Left to pay</p>
           <p className="mt-1 font-medium tabular-nums">{formatMmk(moneyLeft(totalMmk, paidMmk))}</p>
         </div>
       </div>
-      <p className="text-xs text-[var(--muted)]">
+      <p className="text-xs text-muted">
         Paid money is invested in this bottle until it arrives. It is not an
         expense. Enter the total you have paid so far, including a later
         payment.
@@ -62,16 +62,16 @@ export function DepositForm({ orderId, totalMmk, paidMmk }: DepositFormProps) {
           onChange={(e) => setPaid(e.target.value)}
         />
       </label>
-      <p className="text-sm tabular-nums text-[var(--muted)]">
+      <p className="text-sm tabular-nums text-muted">
         Left after this save: {formatMmk(left)}
       </p>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={btnSecondaryClass} disabled={pending} onClick={() => save(0)}>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className="chip" disabled={pending} onClick={() => save(0)}>
           Nothing yet
         </button>
         <button
           type="button"
-          className={btnSecondaryClass}
+          className="chip"
           disabled={pending}
           onClick={() => save(Math.round(totalMmk * 0.3))}
         >
@@ -79,7 +79,7 @@ export function DepositForm({ orderId, totalMmk, paidMmk }: DepositFormProps) {
         </button>
         <button
           type="button"
-          className={btnSecondaryClass}
+          className="chip"
           disabled={pending}
           onClick={() => save(Math.round(totalMmk / 2))}
         >
@@ -87,7 +87,7 @@ export function DepositForm({ orderId, totalMmk, paidMmk }: DepositFormProps) {
         </button>
         <button
           type="button"
-          className={btnSecondaryClass}
+          className="chip"
           disabled={pending}
           onClick={() => save(totalMmk)}
         >
@@ -103,7 +103,7 @@ export function DepositForm({ orderId, totalMmk, paidMmk }: DepositFormProps) {
         </button>
       </div>
       {error ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {error}
         </p>
       ) : null}

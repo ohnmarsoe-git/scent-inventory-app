@@ -11,7 +11,7 @@ export default async function NewPerfumePage() {
     .order("name");
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="page page-narrow">
       <PageHeader
         title="New perfume"
         description="Set the sealed bottle size (5 / 7.5 / 15ml mini, or larger). Cost is recorded when you receive stock."

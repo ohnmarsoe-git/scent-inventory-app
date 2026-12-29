@@ -150,11 +150,11 @@ export function BundleSetForm({
 
   if (!perfumes.length) {
     return (
-      <p className="border border-[var(--stroke)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">
+      <p className="panel text-sm text-muted">
         Add perfumes to the catalog before creating a bundle set.{" "}
         <a
           href="/inventory/perfumes/new"
-          className="text-[var(--accent)] underline"
+          className="text-accent underline"
         >
           Add perfume
         </a>
@@ -184,8 +184,8 @@ export function BundleSetForm({
               type="button"
               className={
                 sizeMl === size
-                  ? "btn-primary w-full px-2 py-2"
-                  : "btn-secondary w-full px-2 py-2"
+                  ? "chip chip-on w-full"
+                  : "chip w-full"
               }
               onClick={() => setSizeMl(size)}
             >
@@ -219,43 +219,43 @@ export function BundleSetForm({
         />
       </label>
 
-      <div className="border border-[var(--stroke)] bg-[var(--canvas)] px-3 py-3">
-        <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
+      <div className="panel">
+        <p className="text-sm font-semibold">
           Set economics
         </p>
-        <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
+        <div className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
           <div>
-            <p className="text-xs text-[var(--muted)]">Total liquid</p>
+            <p className="text-xs text-muted">Total liquid</p>
             <p className="mt-0.5 tabular-nums">
               {quote.totalMl > 0 ? `${quote.totalMl} ml` : "—"}
             </p>
           </div>
           <div>
-            <p className="text-xs text-[var(--muted)]">Sell / ml</p>
+            <p className="text-xs text-muted">Sell / ml</p>
             <p className="mt-0.5 font-medium tabular-nums">
               {formatPerMl(quote.pricePerMl)}
             </p>
           </div>
           <div>
-            <p className="text-xs text-[var(--muted)]">Est. cost</p>
+            <p className="text-xs text-muted">Est. cost</p>
             <p className="mt-0.5 tabular-nums">
               {quote.cogs != null ? formatMmk(quote.cogs) : "Need stock cost"}
             </p>
           </div>
           <div>
-            <p className="text-xs text-[var(--muted)]">Margin</p>
+            <p className="text-xs text-muted">Margin</p>
             <p className="mt-0.5 font-medium tabular-nums">
               {quote.margin != null
                 ? `${formatMargin(quote.margin)}${
-                    quote.profit != null ? ` · ${formatMmk(quote.profit)}` : ""
+                    quote.profit != null ? `, ${formatMmk(quote.profit)}` : ""
                   }`
                 : "—"}
             </p>
           </div>
         </div>
-        <p className="mt-2 text-xs text-[var(--muted)]">
+        <p className="mt-2 text-xs text-muted">
           {quote.units > 0 && quote.pricePerUnit != null
-            ? `${quote.units} × ${sizeMl}ml · about ${formatMmk(
+            ? `${quote.units} × ${sizeMl}ml, about ${formatMmk(
                 Math.round(quote.pricePerUnit),
               )} each. `
             : null}
@@ -271,10 +271,10 @@ export function BundleSetForm({
         </p>
       </div>
 
-      <section className="space-y-3 border border-[var(--stroke)] bg-[var(--surface)] p-4">
+      <section className="space-y-3 panel">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-medium">Included perfumes</p>
-          <p className="text-xs text-[var(--muted)]">
+          <p className="text-sm font-semibold">Included perfumes</p>
+          <p className="text-xs text-muted">
             {items.length} scent{items.length === 1 ? "" : "s"}
           </p>
         </div>
@@ -283,28 +283,29 @@ export function BundleSetForm({
           <input
             className={fieldClass}
             placeholder="Search and add a perfume…"
+            aria-label="Search and add a perfume"
             value={perfumeQuery}
             onChange={(e) => setPerfumeQuery(e.target.value)}
           />
           {perfumeQuery.trim() && suggestions.length > 0 ? (
-            <div className="border border-[var(--stroke)] bg-[var(--canvas)]">
+            <div className="overflow-hidden rounded-card bg-field shadow-float ring-1 ring-rule">
               {suggestions.map((perfume) => (
                 <button
                   key={perfume.id}
                   type="button"
-                  className="block w-full px-3 py-2.5 text-left text-sm hover:bg-[var(--surface)]"
+                  className="block w-full px-3 py-2.5 text-left text-sm hover:bg-paper-2"
                   onClick={() => addPerfume(perfume.id)}
                 >
                   {perfume.label}
                   {perfume.cost_per_ml != null && perfume.cost_per_ml > 0 ? (
-                    <span className="mt-0.5 block text-xs text-[var(--muted)]">
+                    <span className="mt-0.5 block text-xs text-muted">
                       Cost {formatMmk(perfume.cost_per_ml)}/ml
                       {perfume.ml_on_hand
-                        ? ` · ${perfume.ml_on_hand} ml on hand`
+                        ? `, ${perfume.ml_on_hand} ml on hand`
                         : ""}
                     </span>
                   ) : (
-                    <span className="mt-0.5 block text-xs text-[var(--muted)]">
+                    <span className="mt-0.5 block text-xs text-muted">
                       No liquid cost yet
                     </span>
                   )}
@@ -326,17 +327,17 @@ export function BundleSetForm({
           return (
             <div
               key={`${item.perfume_id}-${index}`}
-              className="space-y-2 border border-[var(--stroke)] bg-[var(--canvas)] px-3 py-2"
+              className="space-y-2 border-t border-rule-2 pt-3"
             >
-              <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2">
                 <p className="text-sm">{perfume?.label ?? "Perfume"}</p>
-                <label className="flex items-center gap-1 text-xs text-[var(--muted)]">
+                <label className="flex items-center gap-1 text-xs text-muted">
                   Qty
                   <input
                     type="number"
                     min="1"
                     step="1"
-                    className="w-16 border border-[var(--stroke)] bg-[var(--surface)] px-2 py-1 text-sm tabular-nums"
+                    className="field w-16 px-2 tabular-nums"
                     value={item.quantity}
                     onChange={(e) =>
                       updateItem(index, {
@@ -350,7 +351,7 @@ export function BundleSetForm({
                 </label>
                 <button
                   type="button"
-                  className="text-sm text-[var(--danger)]"
+                  className="min-h-10 px-1 text-sm font-medium text-error hover:underline disabled:cursor-not-allowed disabled:opacity-55"
                   onClick={() =>
                     setItems((prev) =>
                       prev.length <= 1
@@ -363,12 +364,12 @@ export function BundleSetForm({
                   Remove
                 </button>
               </div>
-              <p className="text-xs text-[var(--muted)]">
+              <p className="text-xs text-muted">
                 {unitCogs != null
                   ? `Est. cost ${formatMmk(unitCogs)} per ${sizeMl}ml`
-                  : "No stock cost for this scent yet — margin needs a purchase first."}
+                  : "No stock cost for this scent yet. Margin needs a purchase first."}
                 {perfume?.ml_on_hand
-                  ? ` · ${perfume.ml_on_hand} ml on hand`
+                  ? `, ${perfume.ml_on_hand} ml on hand`
                   : ""}
               </p>
             </div>
@@ -397,12 +398,12 @@ export function BundleSetForm({
       </label>
 
       {error ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {error}
         </p>
       ) : null}
 
-      <div className="flex gap-3">
+      <div className="form-actions">
         <button type="submit" className={btnPrimaryClass} disabled={saving}>
           {saving ? "Saving…" : mode === "create" ? "Create bundle" : "Save"}
         </button>

@@ -13,7 +13,7 @@ function PendingDot() {
   if (!pending) return null;
   return (
     <span
-      className="absolute right-2 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-current opacity-80 lg:right-3"
+      className="absolute inset-x-3 bottom-0.5 h-0.5 rounded-pill bg-current opacity-50"
       aria-hidden
     />
   );

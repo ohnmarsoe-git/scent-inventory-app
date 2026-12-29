@@ -31,7 +31,7 @@ export default async function EditExpensePage({ params }: PageProps) {
   if (!expense) notFound();
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="page page-narrow">
       <PageHeader
         title={`Edit ${expense.expense_number}`}
         description={expense.description}

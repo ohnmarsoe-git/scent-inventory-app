@@ -132,9 +132,9 @@ export function DecantForm({ sources, consumables }: DecantFormProps) {
 
   if (sources.length === 0) {
     return (
-      <div className="border border-[var(--stroke)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">
+      <div className="panel text-sm text-muted">
         No perfume liquid stock available.{" "}
-        <a href="/purchasing/receiving" className="text-[var(--accent)] underline">
+        <a href="/purchasing/receiving" className="text-accent underline">
           Receive a purchase
         </a>{" "}
         first.
@@ -150,19 +150,19 @@ export function DecantForm({ sources, consumables }: DecantFormProps) {
           <select className={fieldClass} {...register("perfume_id", { required: true })}>
             {sources.map((s) => (
               <option key={s.perfume_id} value={s.perfume_id}>
-                {s.label} — {s.quantity_ml} ml @ {formatMmk(s.avg_cost_per_ml)}/ml
+                {s.label}, {s.quantity_ml} ml @ {formatMmk(s.avg_cost_per_ml)}/ml
               </option>
             ))}
           </select>
         </label>
 
         {selectedSource ? (
-          <div className="border border-[var(--stroke)] bg-[var(--surface)] px-4 py-3 text-sm">
+          <div className="summary">
             Available:{" "}
             <span className="font-medium tabular-nums">
               {selectedSource.quantity_ml} ml
             </span>
-            <span className="mx-2 text-[var(--stroke)]">·</span>
+            ,{" "}
             Cost:{" "}
             <span className="tabular-nums">
               {formatMmk(selectedSource.avg_cost_per_ml)}/ml
@@ -178,7 +178,7 @@ export function DecantForm({ sources, consumables }: DecantFormProps) {
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
+          <h2 className="section-title">
             Decant outputs
           </h2>
           <button
@@ -199,14 +199,14 @@ export function DecantForm({ sources, consumables }: DecantFormProps) {
         {fields.map((field, index) => (
           <div
             key={field.id}
-            className="space-y-3 border border-[var(--stroke)] bg-[var(--surface)] p-4"
+            className="space-y-3 panel"
           >
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium">Output {index + 1}</p>
               {fields.length > 1 ? (
                 <button
                   type="button"
-                  className="text-sm text-[var(--danger)]"
+                  className="text-sm text-error"
                   onClick={() => remove(index)}
                 >
                   Remove
@@ -259,9 +259,9 @@ export function DecantForm({ sources, consumables }: DecantFormProps) {
             />
 
             {preview.lines[index] ? (
-              <p className="text-xs text-[var(--muted)]">
+              <p className="text-xs text-muted">
                 Est. unit COGS{" "}
-                <span className="tabular-nums text-[var(--ink)]">
+                <span className="tabular-nums text-ink">
                   {formatMmk(preview.lines[index].unitCogs)}
                 </span>{" "}
                 (perfume {formatMmk(preview.lines[index].perfumePortion)} + packaging{" "}
@@ -272,20 +272,20 @@ export function DecantForm({ sources, consumables }: DecantFormProps) {
         ))}
       </section>
 
-      <section className="border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm">
+      <section className="panel text-sm">
         <div className="flex justify-between gap-4 py-1">
-          <span className="text-[var(--muted)]">Liquid to use</span>
+          <span className="text-muted">Liquid to use</span>
           <span
             className={`tabular-nums font-medium ${
-              preview.enough ? "" : "text-[var(--danger)]"
+              preview.enough ? "" : "text-error"
             }`}
           >
             {preview.liquidMl} ml
             {!preview.enough ? " (not enough stock)" : ""}
           </span>
         </div>
-        <div className="mt-2 flex justify-between gap-4 border-t border-[var(--stroke)] pt-3">
-          <span className="text-[var(--muted)]">Est. total COGS</span>
+        <div className="mt-2 flex justify-between gap-4 border-t border-rule pt-3">
+          <span className="text-muted">Est. total COGS</span>
           <span className="tabular-nums font-medium">
             {formatMmk(preview.totalCogs)}
           </span>
@@ -293,12 +293,12 @@ export function DecantForm({ sources, consumables }: DecantFormProps) {
       </section>
 
       {serverError ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {serverError}
         </p>
       ) : null}
 
-      <div className="flex flex-wrap gap-3">
+      <div className="form-actions">
         <button
           type="submit"
           className={btnPrimaryClass}
@@ -340,8 +340,8 @@ function ConsumableFields({
 
   if (consumables.length === 0) {
     return (
-      <p className="text-xs text-[var(--muted)]">
-        No consumables yet — packaging cost will be perfume-only.{" "}
+      <p className="text-xs text-muted">
+        No consumables yet, so packaging cost will be perfume-only.{" "}
         <a href="/inventory/consumables/new" className="underline">
           Add packaging
         </a>
@@ -355,7 +355,7 @@ function ConsumableFields({
         <span className={labelClass}>Packaging per unit</span>
         <button
           type="button"
-          className="text-xs text-[var(--accent)] underline"
+          className="text-xs text-accent underline"
           onClick={() =>
             append({
               consumable_id: consumables[0].id,
@@ -393,7 +393,7 @@ function ConsumableFields({
           />
           <button
             type="button"
-            className="text-sm text-[var(--danger)]"
+            className="text-sm text-error"
             onClick={() => remove(cIndex)}
           >
             Remove

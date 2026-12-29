@@ -88,7 +88,7 @@ export function ConsumableForm({
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="mx-auto max-w-xl space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="max-w-xl space-y-5">
       <label className="block space-y-1.5">
         <span className={labelClass}>Name</span>
         <input
@@ -96,7 +96,7 @@ export function ConsumableForm({
           placeholder="e.g. 10ml bottle"
           {...register("name", { required: true })}
         />
-        <span className="text-xs text-[var(--muted)]">
+        <span className="text-xs text-muted">
           A decant bottle needs the size in the name, such as 10ml bottle.
           Use Twist bottle or Cap for optional sale add-ons (not normal list
           packaging). Tools such as a syringe are only added after you tick
@@ -147,12 +147,12 @@ export function ConsumableForm({
         </label>
       </div>
 
-      <div className="border border-[var(--stroke)] bg-[var(--surface)] px-3 py-3 text-sm">
-        <span className="text-[var(--muted)]">Cost per unit: </span>
-        <span className="font-medium tabular-nums text-[var(--ink)]">
+      <div className="summary">
+        <span className="text-muted">Cost per unit: </span>
+        <span className="font-medium tabular-nums text-ink">
           {formatMmk(unitCost)}
         </span>
-        <p className="mt-1 text-xs text-[var(--muted)]">
+        <p className="mt-1 text-xs text-muted">
           Purchase price divided by quantity. Saving writes this into stock,
           which is the cost the price list uses.
         </p>
@@ -161,7 +161,7 @@ export function ConsumableForm({
       <label className="block space-y-1.5">
         <span className={labelClass}>Supplier (optional)</span>
         <select className={fieldClass} {...register("supplier_id")}>
-          <option value="">— None —</option>
+          <option value="">None</option>
           {suppliers.map((supplier) => (
             <option key={supplier.id} value={supplier.id}>
               {supplier.name}
@@ -175,18 +175,18 @@ export function ConsumableForm({
         <textarea className={`${fieldClass} min-h-24`} {...register("notes")} />
       </label>
 
-      <label className="flex items-center gap-2 text-sm text-[var(--ink-soft)]">
+      <label className="flex items-center gap-2 text-sm text-ink-2">
         <input type="checkbox" {...register("is_active")} />
         Active
       </label>
 
       {serverError ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {serverError}
         </p>
       ) : null}
 
-      <div className="flex flex-wrap gap-3">
+      <div className="form-actions">
         <button type="submit" disabled={isSubmitting} className={btnPrimaryClass}>
           {isSubmitting
             ? "Saving…"

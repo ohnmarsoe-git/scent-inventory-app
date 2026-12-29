@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     // Allow landscape on iPad; portrait-only can feel broken on tablets.
     orientation: "any",
-    background_color: "#eceef1",
-    theme_color: "#3d5a4c",
+    background_color: "#faf6f1",
+    theme_color: "#faf6f1",
     categories: ["business", "finance", "productivity"],
     icons: [
       {

@@ -40,13 +40,13 @@ export function PeriodFilter({
   keepParams,
 }: PeriodFilterProps) {
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
       <div className="flex flex-wrap gap-2">
         {PERIODS.map((p) => (
           <Link
             key={p.key}
             href={withParams(basePath, p.key, keepParams)}
-            className={btnSecondaryClass}
+            className={period === p.key ? "chip chip-on" : "chip"}
             aria-current={period === p.key ? "page" : undefined}
           >
             {p.label}
@@ -54,7 +54,7 @@ export function PeriodFilter({
         ))}
       </div>
       <form
-        className="grid gap-3 border border-[var(--stroke)] bg-[var(--surface)] p-4 sm:grid-cols-[1fr_1fr_auto]"
+        className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,11rem)_minmax(0,11rem)_auto]"
       >
         <input type="hidden" name="period" value="custom" />
         {keepParams
@@ -82,7 +82,7 @@ export function PeriodFilter({
             className={fieldClass}
           />
         </label>
-        <div className="flex items-end">
+        <div className="col-span-2 flex items-end sm:col-span-1">
           <button type="submit" className={btnSecondaryClass}>
             Apply
           </button>

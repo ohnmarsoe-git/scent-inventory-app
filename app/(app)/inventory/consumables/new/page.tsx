@@ -11,7 +11,7 @@ export default async function NewConsumablePage() {
     .order("name");
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="page page-narrow">
       <PageHeader
         title="New consumable"
         description="Packaging and materials used when making decants."

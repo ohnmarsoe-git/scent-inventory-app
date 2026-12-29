@@ -208,11 +208,12 @@ export function PerfumeForm({
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="mx-auto max-w-xl space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="max-w-xl space-y-5">
       <div className="space-y-1.5">
-        <span className={labelClass}>Brand</span>
+        <label htmlFor="perfume-brand" className={labelClass}>Brand</label>
         <div className="relative">
           <input
+            id="perfume-brand"
             className={fieldClass}
             placeholder="Type a brand, or pick one"
             autoComplete="off"
@@ -232,12 +233,12 @@ export function PerfumeForm({
             }}
           />
           {openSuggest && (suggestions.length > 0 || brandQuery.trim()) ? (
-            <div className="absolute z-20 mt-1 w-full border border-[var(--stroke)] bg-[var(--surface)] shadow-[0_12px_28px_rgba(20,22,26,0.08)]">
+            <div className="absolute z-[var(--z-dropdown)] mt-1 w-full overflow-hidden rounded-card bg-field shadow-float ring-1 ring-rule">
               {suggestions.map((brand) => (
                 <button
                   key={brand.id}
                   type="button"
-                  className="block w-full px-3 py-2.5 text-left text-sm hover:bg-[var(--canvas)]"
+                  className="block w-full px-3 py-2.5 text-left text-sm hover:bg-paper-2"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => pickBrand(brand)}
                 >
@@ -249,7 +250,7 @@ export function PerfumeForm({
                 (b) =>
                   b.name.toLowerCase() === brandQuery.trim().toLowerCase(),
               ) ? (
-                <p className="border-t border-[var(--stroke)] px-3 py-2 text-xs text-[var(--muted)]">
+                <p className="border-t border-rule px-3 py-2 text-xs text-muted">
                   New brand “{brandQuery.trim()}” will be created with this
                   perfume.
                 </p>
@@ -347,7 +348,7 @@ export function PerfumeForm({
               </option>
             ))}
           </select>
-          <span className="block text-xs text-[var(--muted)]">
+          <span className="block text-xs text-muted">
             Used to group the customer price list (Women, then Unisex, then Men).
           </span>
         </label>
@@ -360,7 +361,7 @@ export function PerfumeForm({
               </option>
             ))}
           </select>
-          <span className="block text-xs text-[var(--muted)]">
+          <span className="block text-xs text-muted">
             Decant pour / Sealed / mini always show on that price-list tab (even
             before stock or a first pour). Both = both tabs when in stock.
           </span>
@@ -378,10 +379,8 @@ export function PerfumeForm({
                   key={size}
                   type="button"
                   className={cn(
-                    "min-h-9 border px-2.5 text-sm tabular-nums",
-                    active
-                      ? "border-[var(--ink)] bg-[var(--ink)] text-white"
-                      : "border-[var(--stroke)] bg-[var(--surface)] text-[var(--ink-soft)]",
+                    "chip tabular-nums",
+                    active && "chip-on",
                   )}
                   onClick={() =>
                     setValue("default_bottle_size_ml", size, {
@@ -403,9 +402,9 @@ export function PerfumeForm({
             aria-label="Sealed bottle size in ml"
             {...register("default_bottle_size_ml", { valueAsNumber: true })}
           />
-          <span className="block text-xs text-[var(--muted)]">
-            Factory sealed size you stock — mini 5 / 7.5 / 15ml, or 30 / 90 /
-            100 / 105ml retail. Used for PO default and Full · Xml on sales.
+          <span className="block text-xs text-muted">
+            Factory sealed size you stock: mini 5 / 7.5 / 15ml, or 30 / 90 /
+            100 / 105ml retail. Used for PO default and Sealed Xml on sales.
             Decant pours stay separate.
           </span>
         </div>
@@ -416,18 +415,18 @@ export function PerfumeForm({
         <textarea className={`${fieldClass} min-h-24`} {...register("notes")} />
       </label>
 
-      <label className="flex items-center gap-2 text-sm text-[var(--ink-soft)]">
+      <label className="flex items-center gap-2 text-sm text-ink-2">
         <input type="checkbox" {...register("is_active")} />
         Active
       </label>
 
       {serverError ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {serverError}
         </p>
       ) : null}
 
-      <div className="flex flex-wrap gap-3">
+      <div className="form-actions">
         <button type="submit" disabled={isSubmitting || brandBusy} className={btnPrimaryClass}>
           {isSubmitting
             ? "Saving…"

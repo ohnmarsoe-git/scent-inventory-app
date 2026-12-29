@@ -48,19 +48,19 @@ export default async function ProductProfitReportPage({
   }).toString();
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="Product profit"
         description={
           q
-            ? `${report.range.label} · filtered by “${q}” · ${formatMl(mlSold)} sold`
-            : `${report.range.label} · ${formatMl(mlSold)} sold · full bottle cost is stock WAC × bottle size`
+            ? `${report.range.label}, filtered by “${q}”, ${formatMl(mlSold)} sold`
+            : `${report.range.label}, ${formatMl(mlSold)} sold, full bottle cost is stock WAC × bottle size`
         }
         backHref="/reports"
         backLabel="Reports"
-      />
-
-      <ExportLink href={`/api/export/products?${exportQs}`} />
+      >
+        <ExportLink href={`/api/export/products?${exportQs}`} />
+      </PageHeader>
 
       <Suspense fallback={null}>
         <SearchFilter
@@ -78,7 +78,7 @@ export default async function ProductProfitReportPage({
       />
 
       {rows.length ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="stats">
           <Stat label="ml sold" value={formatMl(mlSold)} />
           <Stat label="Revenue" value={formatMmk(revenue)} />
           <Stat label="COGS" value={formatMmk(cogs)} />
@@ -97,44 +97,44 @@ export default async function ProductProfitReportPage({
         />
       ) : (
         <>
-          <div className="hidden overflow-hidden border border-[var(--stroke)] bg-[var(--surface)] md:block">
+          <div className="table-wrap hidden md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--stroke)] text-xs uppercase tracking-[0.12em] text-[var(--muted)]">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 font-medium">Perfume</th>
-                  <th className="px-4 py-3 font-medium">Full bottle</th>
-                  <th className="px-4 py-3 font-medium">Bottle cost</th>
-                  <th className="px-4 py-3 font-medium">Qty sold</th>
-                  <th className="px-4 py-3 font-medium">ml sold</th>
-                  <th className="px-4 py-3 font-medium">Revenue</th>
-                  <th className="px-4 py-3 font-medium">COGS</th>
-                  <th className="px-4 py-3 font-medium">Gross profit</th>
+                  <th className="px-3 py-2 font-semibold">Perfume</th>
+                  <th className="px-3 py-2 font-semibold">Full bottle</th>
+                  <th className="px-3 py-2 font-semibold">Bottle cost</th>
+                  <th className="px-3 py-2 font-semibold">Qty sold</th>
+                  <th className="px-3 py-2 font-semibold">ml sold</th>
+                  <th className="px-3 py-2 font-semibold">Revenue</th>
+                  <th className="px-3 py-2 font-semibold">COGS</th>
+                  <th className="px-3 py-2 font-semibold">Gross profit</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row) => (
                   <tr
                     key={row.perfume}
-                    className="border-b border-[var(--stroke)] last:border-0"
+                    className="border-b border-rule last:border-0"
                   >
-                    <td className="px-4 py-3 font-medium">{row.perfume}</td>
-                    <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                    <td className="px-3 py-3 font-medium">{row.perfume}</td>
+                    <td className="px-3 py-3 tabular-nums text-muted">
                       {row.bottleSizeMl ? `${row.bottleSizeMl} ml` : "—"}
                     </td>
-                    <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                    <td className="px-3 py-3 tabular-nums text-muted">
                       {row.bottlePurchaseCost != null
                         ? formatMmk(row.bottlePurchaseCost)
                         : "—"}
                     </td>
-                    <td className="px-4 py-3 tabular-nums">{row.quantity}</td>
-                    <td className="px-4 py-3 tabular-nums">{formatMl(row.mlSold)}</td>
-                    <td className="px-4 py-3 tabular-nums">
+                    <td className="px-3 py-3 tabular-nums">{row.quantity}</td>
+                    <td className="px-3 py-3 tabular-nums">{formatMl(row.mlSold)}</td>
+                    <td className="px-3 py-3 tabular-nums">
                       {formatMmk(row.revenue)}
                     </td>
-                    <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                    <td className="px-3 py-3 tabular-nums text-muted">
                       {formatMmk(row.cogs)}
                     </td>
-                    <td className="px-4 py-3 tabular-nums font-medium text-[var(--success)]">
+                    <td className="px-3 py-3 tabular-nums font-medium text-success">
                       {formatMmk(row.grossProfit)}
                     </td>
                   </tr>
@@ -143,25 +143,27 @@ export default async function ProductProfitReportPage({
             </table>
           </div>
 
-          <div className="space-y-3 md:hidden">
+          <div className="rows md:hidden">
             {rows.map((row) => (
               <div
                 key={row.perfume}
-                className="border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm"
+                className="row block text-sm"
               >
                 <p className="font-medium">{row.perfume}</p>
-                <p className="mt-1 tabular-nums text-[var(--muted)]">
+                <p className="mt-1 tabular-nums text-muted">
                   Full bottle{" "}
                   {row.bottleSizeMl ? `${row.bottleSizeMl} ml` : "—"}
                   {row.bottlePurchaseCost != null
-                    ? ` · ${formatMmk(row.bottlePurchaseCost)}`
+                    ? `, ${formatMmk(row.bottlePurchaseCost)}`
                     : ""}
                 </p>
-                <p className="mt-2 tabular-nums text-[var(--muted)]">
-                  Qty {row.quantity} · {formatMl(row.mlSold)} ·{" "}
-                  {formatMmk(row.revenue)} · COGS {formatMmk(row.cogs)}
+                <p className="meta mt-2 tabular-nums text-muted">
+                  <span>Qty {row.quantity}</span>
+                  <span>{formatMl(row.mlSold)}</span>
+                  <span>{formatMmk(row.revenue)}</span>
+                  <span>COGS {formatMmk(row.cogs)}</span>
                 </p>
-                <p className="mt-1 tabular-nums font-medium text-[var(--success)]">
+                <p className="mt-1 tabular-nums font-medium text-success">
                   Profit {formatMmk(row.grossProfit)}
                 </p>
               </div>
@@ -183,11 +185,11 @@ function formatMl(value: number) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border border-[var(--stroke)] bg-[var(--surface)] p-4">
-      <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
+    <div>
+      <p className="stat-label">
         {label}
       </p>
-      <p className="mt-2 font-[family-name:var(--font-display)] text-xl tabular-nums">
+      <p className="stat-value mt-1">
         {value}
       </p>
     </div>

@@ -17,7 +17,7 @@ export function SettingsForm({ allowNegativeStock }: SettingsFormProps) {
 
   return (
     <form
-      className="space-y-4 border border-[var(--stroke)] bg-[var(--surface)] p-4"
+      className="space-y-4 panel"
       onSubmit={(e) => {
         e.preventDefault();
         setMessage(null);
@@ -42,10 +42,10 @@ export function SettingsForm({ allowNegativeStock }: SettingsFormProps) {
           onChange={(e) => setChecked(e.target.checked)}
         />
         <span>
-          <span className="font-medium text-[var(--ink)]">
+          <span className="font-medium text-ink">
             Allow negative stock
           </span>
-          <span className="mt-1 block text-[var(--muted)]">
+          <span className="mt-1 block text-muted">
             Off by default. Turn on only if you must sell before receiving stock
             is recorded.
           </span>
@@ -53,12 +53,12 @@ export function SettingsForm({ allowNegativeStock }: SettingsFormProps) {
       </label>
 
       {error ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {error}
         </p>
       ) : null}
       {message ? (
-        <p className="text-sm text-[var(--success)]" role="status">
+        <p className="text-sm text-success" role="status">
           {message}
         </p>
       ) : null}

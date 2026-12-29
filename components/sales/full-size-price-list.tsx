@@ -213,7 +213,7 @@ export function FullSizePriceList({
 
   return (
     <div className="space-y-4">
-      <div className="sticky top-[3.25rem] z-20 -mx-4 space-y-3 border-b border-[var(--stroke)] bg-[var(--canvas)]/95 px-4 py-3 backdrop-blur md:top-[3.5rem] lg:mx-0 lg:border lg:bg-[var(--surface)] lg:px-4">
+      <div className="z-[var(--z-sticky)] -mx-[var(--gutter)] space-y-3 border-b border-rule bg-paper px-[var(--gutter)] py-3 md:sticky md:top-[var(--header-h)] lg:mx-0 lg:px-0">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
             <input
@@ -224,7 +224,7 @@ export function FullSizePriceList({
               onChange={(e) => setQuery(e.target.value)}
               autoFocus
             />
-            <label className="flex min-h-11 items-center gap-2 text-sm text-[var(--ink-soft)]">
+            <label className="flex min-h-11 items-center gap-2 text-sm text-ink-2">
               <input
                 type="checkbox"
                 className="h-4 w-4"
@@ -233,10 +233,10 @@ export function FullSizePriceList({
               />
               Sold out
               {soldOutCount > 0 ? (
-                <span className="text-[var(--muted)]">({soldOutCount})</span>
+                <span className="text-muted">({soldOutCount})</span>
               ) : null}
             </label>
-            <label className="flex min-h-11 items-center gap-2 text-sm text-[var(--ink-soft)]">
+            <label className="flex min-h-11 items-center gap-2 text-sm text-ink-2">
               <input
                 type="checkbox"
                 className="h-4 w-4"
@@ -244,21 +244,21 @@ export function FullSizePriceList({
                 onChange={(e) => setShowAllScents(e.target.checked)}
               />
               All scents
-              <span className="text-[var(--muted)]">
+              <span className="text-muted">
                 ({listedPerfumes.length}/{perfumes.length})
               </span>
             </label>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex overflow-hidden border border-[var(--stroke)]">
+            <div className="flex gap-1 rounded-card bg-paper-2 p-1">
               <button
                 type="button"
                 className={cn(
-                  "min-h-11 px-3 text-sm font-medium",
+                  "chip",
                   mode === "check"
-                    ? "bg-[var(--ink)] text-white"
-                    : "bg-[var(--surface)] text-[var(--ink-soft)]",
+                    ? "chip-on"
+                    : "border-transparent bg-transparent",
                 )}
                 onClick={() => setMode("check")}
               >
@@ -267,10 +267,10 @@ export function FullSizePriceList({
               <button
                 type="button"
                 className={cn(
-                  "min-h-11 border-l border-[var(--stroke)] px-3 text-sm font-medium",
+                  "chip",
                   mode === "edit"
-                    ? "bg-[var(--ink)] text-white"
-                    : "bg-[var(--surface)] text-[var(--ink-soft)]",
+                    ? "chip-on"
+                    : "border-transparent bg-transparent",
                 )}
                 onClick={() => setMode("edit")}
               >
@@ -287,13 +287,13 @@ export function FullSizePriceList({
                 {pending ? "Saving…" : "Save prices"}
               </button>
             ) : null}
-            <span className="text-sm text-[var(--muted)]">
+            <span className="text-sm text-muted">
               {filtered.length} scent{filtered.length === 1 ? "" : "s"}
             </span>
           </div>
         </div>
 
-        <p className="text-xs text-[var(--muted)]">
+        <p className="text-xs text-muted">
           Shows scents with Price list = Sealed / mini or Both (set on the
           perfume). Tick All scents for the full sealed catalog; Decant-only
           scents stay on Decant pour.
@@ -304,10 +304,10 @@ export function FullSizePriceList({
             <button
               type="button"
               className={cn(
-                "min-h-9 border px-3 text-sm",
+                "chip",
                 focusSize == null
-                  ? "border-[var(--ink)] bg-[var(--ink)] text-white"
-                  : "border-[var(--stroke)] bg-[var(--surface)] text-[var(--ink-soft)]",
+                  ? "chip-on"
+                  : "",
               )}
               onClick={() => setFocusSize(null)}
             >
@@ -318,10 +318,10 @@ export function FullSizePriceList({
                 key={size}
                 type="button"
                 className={cn(
-                  "min-h-9 border px-3 text-sm tabular-nums",
+                  "chip tabular-nums",
                   focusSize === size
-                    ? "border-[var(--ink)] bg-[var(--ink)] text-white"
-                    : "border-[var(--stroke)] bg-[var(--surface)] text-[var(--ink-soft)]",
+                    ? "chip-on"
+                    : "",
                 )}
                 onClick={() =>
                   setFocusSize((prev) => (prev === size ? null : size))
@@ -335,18 +335,18 @@ export function FullSizePriceList({
       </div>
 
       {error ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {error}
         </p>
       ) : null}
       {message ? (
-        <p className="text-sm text-[var(--success)]" role="status">
+        <p className="text-sm text-success" role="status">
           {message}
         </p>
       ) : null}
 
       {!filtered.length ? (
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-muted">
           {showAllScents
             ? showSoldOut
               ? "No perfumes match."
@@ -354,45 +354,45 @@ export function FullSizePriceList({
             : "No sealed / mini scents in stock. Set Price list on the perfume, or tick All scents / Sold out."}
         </p>
       ) : mode === "check" ? (
-        <div className="overflow-hidden border border-[var(--stroke)] bg-[var(--surface)]">
-          <ul className="divide-y divide-[var(--stroke)]">
+        <div className="rows border-b border-rule">
+          <ul className="divide-y divide-rule">
             {filtered.map((perfume) => {
               const soldOut = !(perfume.quantityMl > 0);
               const rowSizes = sizesFor(perfume);
               return (
                 <li
                   key={perfume.id}
-                  className="px-3 py-3 sm:px-4 sm:py-3.5"
+                  className="py-5"
                 >
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <p
                       className={cn(
-                        "text-base font-medium sm:text-lg",
-                        soldOut && "text-[var(--muted)]",
+                        "text-lg font-semibold leading-tight",
+                        soldOut && "text-muted",
                       )}
                     >
                       {perfume.label}
                     </p>
                     {soldOut ? (
-                      <span className="inline-flex border border-[var(--danger)] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-[var(--danger)]">
+                      <span className="tag text-error">
                         Sold out
                       </span>
                     ) : (
-                      <span className="text-xs tabular-nums text-[var(--muted)]">
+                      <span className="text-xs tabular-nums text-muted">
                         {Math.round(perfume.quantityMl * 100) / 100} ml liquid
                       </span>
                     )}
                   </div>
 
                   {!rowSizes.length ? (
-                    <p className="mt-2 text-xs text-[var(--muted)]">
+                    <p className="mt-2 text-xs text-muted">
                       Set a default bottle size on the perfume to price full
                       size.
                     </p>
                   ) : (
                     <div
                       className={cn(
-                        "mt-3 grid gap-2",
+                        "mt-3 grid gap-x-6 gap-y-3",
                         rowSizes.length === 1
                           ? "grid-cols-1 max-w-xs"
                           : "grid-cols-2 sm:grid-cols-3",
@@ -418,28 +418,27 @@ export function FullSizePriceList({
                           <div
                             key={size}
                             className={cn(
-                              "border border-[var(--stroke)] bg-[var(--canvas)] px-3 py-2.5",
-                              rowSizes.length === 1 && "sm:px-4 sm:py-3",
+                              "min-w-0",
                             )}
                           >
-                            <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                            <p className="stat-label">
                               {size}ml bottle
                               {!soldOut && bottlesLeft > 0
-                                ? ` · ~${bottlesLeft}`
+                                ? `, ~${bottlesLeft}`
                                 : ""}
                             </p>
                             <p
                               className={cn(
-                                "mt-1 font-[family-name:var(--font-display)] tabular-nums tracking-[-0.02em] text-[var(--ink)]",
+                                "mt-1 font-semibold tabular-nums text-ink",
                                 rowSizes.length === 1
-                                  ? "text-3xl"
-                                  : "text-xl sm:text-2xl",
+                                  ? "text-xl tracking-display"
+                                  : "text-base",
                               )}
                             >
                               {sell > 0 ? formatMmk(sell) : "—"}
                             </p>
                             {sell > 0 && quote.cogs > 0 ? (
-                              <p className="mt-0.5 text-sm tabular-nums text-[var(--success)]">
+                              <p className="mt-0.5 text-sm tabular-nums text-success">
                                 {formatMargin(marginRate(sell, quote.cogs))}
                               </p>
                             ) : null}
@@ -455,16 +454,16 @@ export function FullSizePriceList({
         </div>
       ) : (
         <>
-          <div className="hidden overflow-x-auto border border-[var(--stroke)] bg-[var(--surface)] md:block">
+          <div className="table-wrap hidden md:block">
             <table className="w-full min-w-[28rem] text-left text-sm">
-              <thead className="sticky top-0 border-b border-[var(--stroke)] bg-[var(--surface)] text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+              <thead className="sticky top-0">
                 <tr>
-                  <th className="sticky left-0 bg-[var(--surface)] px-3 py-3 font-medium">
+                  <th className="sticky left-0 bg-paper-2 px-3 py-2 font-semibold">
                     Scent
                   </th>
-                  <th className="px-2 py-3 font-medium">Bottle</th>
-                  <th className="px-2 py-3 font-medium">Sell</th>
-                  <th className="px-2 py-3 font-medium">Margin</th>
+                  <th className="px-2 py-2 font-semibold">Bottle</th>
+                  <th className="px-2 py-2 font-semibold">Sell</th>
+                  <th className="px-2 py-2 font-semibold">Margin</th>
                 </tr>
               </thead>
               <tbody>
@@ -475,14 +474,14 @@ export function FullSizePriceList({
                     return [
                       <tr
                         key={perfume.id}
-                        className="border-b border-[var(--stroke)] last:border-0"
+                        className="border-b border-rule last:border-0"
                       >
-                        <td className="sticky left-0 bg-[var(--surface)] px-3 py-2 font-medium">
+                        <td className="sticky left-0 bg-paper px-3 py-2 font-medium">
                           {perfume.label}
                         </td>
                         <td
                           colSpan={3}
-                          className="px-2 py-2 text-[var(--muted)]"
+                          className="px-2 py-2 text-muted"
                         >
                           Set default bottle size on the perfume.
                         </td>
@@ -502,27 +501,27 @@ export function FullSizePriceList({
                     return (
                       <tr
                         key={`${perfume.id}:${size}`}
-                        className="border-b border-[var(--stroke)] last:border-0"
+                        className="border-b border-rule last:border-0"
                       >
-                        <td className="sticky left-0 bg-[var(--surface)] px-3 py-2 font-medium">
+                        <td className="sticky left-0 bg-paper px-3 py-2 font-medium">
                           <span
                             className={
-                              soldOut ? "text-[var(--muted)]" : undefined
+                              soldOut ? "text-muted" : undefined
                             }
                           >
                             {perfume.label}
                           </span>
                           {soldOut ? (
-                            <span className="ml-2 inline-flex border border-[var(--danger)] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-[var(--danger)]">
+                            <span className="ml-2 tag text-error">
                               Sold out
                             </span>
                           ) : (
-                            <span className="ml-2 text-[11px] font-normal tabular-nums text-[var(--muted)]">
+                            <span className="ml-2 text-xs font-normal tabular-nums text-muted">
                               {Math.round(perfume.quantityMl * 100) / 100} ml
                             </span>
                           )}
                         </td>
-                        <td className="px-2 py-2 tabular-nums text-[var(--muted)]">
+                        <td className="px-2 py-2 tabular-nums text-muted">
                           {size}ml
                         </td>
                         <td className="px-2 py-1.5">
@@ -531,7 +530,7 @@ export function FullSizePriceList({
                             min="0"
                             step="1000"
                             inputMode="numeric"
-                            className="w-full min-w-[6.5rem] border border-[var(--stroke)] bg-[var(--canvas)] px-2 py-1.5 tabular-nums outline-none focus:border-[var(--accent)]"
+                            className="w-full min-w-[6.5rem] field px-2 tabular-nums"
                             value={raw}
                             placeholder="—"
                             onChange={(e) =>
@@ -541,7 +540,7 @@ export function FullSizePriceList({
                               }))
                             }
                           />
-                          <p className="mt-1 text-[11px] tabular-nums text-[var(--muted)]">
+                          <p className="mt-1 text-xs tabular-nums text-muted">
                             {quote.cogs > 0
                               ? `cost ${formatMmk(quote.cogs)}`
                               : "—"}
@@ -560,25 +559,25 @@ export function FullSizePriceList({
             </table>
           </div>
 
-          <div className="space-y-3 md:hidden">
+          <div className="rows md:hidden">
             {filtered.map((perfume) => {
               const soldOut = !(perfume.quantityMl > 0);
               const rowSizes = sizesFor(perfume);
               return (
                 <div
                   key={perfume.id}
-                  className="border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm"
+                  className="row block text-sm"
                 >
                   <p className="font-medium">
                     {perfume.label}
                     {soldOut ? (
-                      <span className="ml-2 inline-flex border border-[var(--danger)] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-[var(--danger)]">
+                      <span className="ml-2 tag text-error">
                         Sold out
                       </span>
                     ) : null}
                   </p>
                   {!rowSizes.length ? (
-                    <p className="mt-2 text-xs text-[var(--muted)]">
+                    <p className="mt-2 text-xs text-muted">
                       Set a default bottle size on the perfume.
                     </p>
                   ) : (
@@ -595,8 +594,8 @@ export function FullSizePriceList({
                         const sell = Number(raw) || quote.price;
                         return (
                           <label key={size} className="block space-y-1">
-                            <span className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
-                              {size}ml bottle ·{" "}
+                            <span className="stat-label">
+                              {size}ml bottle,{" "}
                               {formatMargin(marginRate(sell, quote.cogs))}
                             </span>
                             <input

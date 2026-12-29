@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/layout/brand-logo";
 import { NavDrawer } from "@/components/layout/nav-drawer";
 import { useNavMenu } from "@/components/layout/nav-menu-context";
 import { SignOutButton } from "@/components/layout/sign-out-button";
@@ -13,11 +14,11 @@ export function AppHeader({ userEmail }: AppHeaderProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[var(--stroke)] bg-[var(--canvas)]/90 px-4 py-3 backdrop-blur supports-[padding:max(0px)]:pt-[max(0.75rem,env(safe-area-inset-top))] lg:px-8">
-        <div className="flex min-w-0 items-center gap-3 lg:hidden">
+      <header className="sticky top-0 z-[var(--z-sticky-nav)] flex min-h-[var(--header-h)] items-center justify-between gap-3 border-b border-rule bg-paper px-[var(--gutter)] py-2 supports-[padding:max(0px)]:pt-[max(0.5rem,env(safe-area-inset-top))]">
+        <div className="flex min-w-0 items-center gap-2 md:gap-3 lg:hidden">
           <button
             type="button"
-            className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center border border-[var(--stroke)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--ink)] md:min-w-[5.5rem] md:gap-2"
+            className="btn-secondary min-w-11 shrink-0 px-3"
             aria-label="Open menu"
             aria-expanded={open}
             aria-controls="app-nav-drawer"
@@ -30,14 +31,15 @@ export function AppHeader({ userEmail }: AppHeaderProps) {
             </span>
             <span className="hidden md:inline">Menu</span>
           </button>
-          <p className="font-[family-name:var(--font-display)] truncate text-2xl tracking-[-0.02em] text-[var(--ink)]">
+          <BrandMark />
+          <p className="truncate font-semibold tracking-display text-ink">
             Scent Syntax
           </p>
         </div>
 
         <div className="ml-auto flex items-center gap-3">
           {userEmail ? (
-            <span className="hidden max-w-[14rem] truncate text-sm text-[var(--muted)] sm:inline">
+            <span className="hidden max-w-[16rem] truncate text-sm text-muted sm:inline">
               {userEmail}
             </span>
           ) : null}

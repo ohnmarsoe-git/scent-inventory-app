@@ -10,7 +10,7 @@ import { SearchFilter } from "@/components/ui/search-filter";
 import { parsePageParam } from "@/lib/pagination";
 import { asOne, perfumeLabel } from "@/lib/supabase/relations";
 import { createClient } from "@/lib/supabase/server";
-import { btnSecondaryClass, formatMmk } from "@/lib/ui";
+import { formatMmk } from "@/lib/ui";
 
 type SaleLine = {
   description?: string | null;
@@ -174,7 +174,7 @@ export default async function SalesOrdersPage({ searchParams }: PageProps) {
   return (
     <SalesOrdersShell q={q} status={status}>
       {error ? (
-        <p className="text-sm text-[var(--danger)]">{error.message}</p>
+        <p className="text-sm text-error">{error.message}</p>
       ) : !sales?.length ? (
         <EmptyState
           title="No sales yet"
@@ -182,7 +182,7 @@ export default async function SalesOrdersPage({ searchParams }: PageProps) {
         />
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="stats">
             <MetricCard
               label="Total sale qty"
               value={totalSaleQty}
@@ -193,7 +193,7 @@ export default async function SalesOrdersPage({ searchParams }: PageProps) {
               label="Total ml qty"
               value={totalSaleMl}
               currency={false}
-              hint={`ml sold · ${filterHint}`}
+              hint={`ml sold. ${filterHint}`}
             />
             <MetricCard
               label="Total sale amount"
@@ -203,20 +203,20 @@ export default async function SalesOrdersPage({ searchParams }: PageProps) {
             />
           </div>
 
-          <div className="hidden overflow-hidden border border-[var(--stroke)] bg-[var(--surface)] md:block">
+          <div className="table-wrap hidden md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--stroke)] text-xs uppercase tracking-[0.12em] text-[var(--muted)]">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 font-medium">Sale</th>
-                  <th className="px-4 py-3 font-medium">Item</th>
-                  <th className="px-4 py-3 font-medium">Qty</th>
-                  <th className="px-4 py-3 font-medium">Customer</th>
-                  <th className="px-4 py-3 font-medium">Date</th>
-                  <th className="px-4 py-3 font-medium">Total</th>
-                  <th className="px-4 py-3 font-medium">Paid</th>
-                  <th className="px-4 py-3 font-medium">Profit</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium" />
+                  <th className="px-2 py-2 font-semibold">Sale</th>
+                  <th className="px-2 py-2 font-semibold">Item</th>
+                  <th className="px-2 py-2 text-right font-semibold">Qty</th>
+                  <th className="px-2 py-2 font-semibold">Customer</th>
+                  <th className="px-2 py-2 font-semibold">Date</th>
+                  <th className="px-2 py-2 text-right font-semibold">Total</th>
+                  <th className="px-2 py-2 text-right font-semibold">Paid</th>
+                  <th className="px-2 py-2 text-right font-semibold">Profit</th>
+                  <th className="px-2 py-2 font-semibold">Status</th>
+                  <th className="px-2 py-2 font-semibold" />
                 </tr>
               </thead>
               <tbody>
@@ -228,39 +228,39 @@ export default async function SalesOrdersPage({ searchParams }: PageProps) {
                   return (
                     <tr
                       key={sale.id}
-                      className="border-b border-[var(--stroke)] last:border-0"
+                      className="border-b border-rule last:border-0"
                     >
-                      <td className="px-4 py-3 font-medium">
+                      <td className="whitespace-nowrap px-2 py-3 font-medium">
                         {sale.sale_number}
                       </td>
-                      <td className="max-w-[16rem] px-4 py-3">
+                      <td className="min-w-40 max-w-[16rem] px-2 py-3">
                         {saleItemNames(sale.sale_items)}
                       </td>
-                      <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                      <td className="px-2 py-3 text-right tabular-nums text-muted">
                         {formatQty(qty)}
                       </td>
-                      <td className="px-4 py-3 text-[var(--muted)]">
+                      <td className="min-w-32 px-2 py-3 text-muted">
                         {customer}
                       </td>
-                      <td className="px-4 py-3 text-[var(--muted)]">
+                      <td className="whitespace-nowrap px-2 py-3 tabular-nums text-muted">
                         {sale.sale_date}
                       </td>
-                      <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                      <td className="px-2 py-3 text-right tabular-nums text-muted">
                         {formatMmk(Number(sale.total_mmk))}
                       </td>
-                      <td className="px-4 py-3 tabular-nums">
+                      <td className="px-2 py-3 text-right tabular-nums">
                         {formatMmk(Number(sale.paid_amount_mmk))}
                       </td>
-                      <td className="px-4 py-3 tabular-nums">
+                      <td className="px-2 py-3 text-right tabular-nums">
                         {formatMmk(Number(sale.gross_profit_mmk))}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-2 py-3">
                         <PaymentStatusPill status={sale.payment_status} />
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-2 py-3 text-right">
                         <Link
                           href={`/sales/orders/${sale.id}`}
-                          className={btnSecondaryClass}
+                          className="inline-flex min-h-8 items-center whitespace-nowrap font-medium text-accent underline underline-offset-2 hover:text-accent-deep"
                         >
                           Open
                         </Link>
@@ -272,7 +272,7 @@ export default async function SalesOrdersPage({ searchParams }: PageProps) {
             </table>
           </div>
 
-          <div className="space-y-3 md:hidden">
+          <div className="rows md:hidden">
             {sales.map((sale) => {
               const customer =
                 asOne(sale.customers as { name?: string } | null)?.name ??
@@ -282,7 +282,7 @@ export default async function SalesOrdersPage({ searchParams }: PageProps) {
                 <Link
                   key={sale.id}
                   href={`/sales/orders/${sale.id}`}
-                  className="block border border-[var(--stroke)] bg-[var(--surface)] p-4"
+                  className="row block"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -290,13 +290,15 @@ export default async function SalesOrdersPage({ searchParams }: PageProps) {
                       <p className="mt-1 text-sm">
                         {saleItemNames(sale.sale_items)}
                       </p>
-                      <p className="mt-1 text-sm text-[var(--muted)]">
-                        {customer} · {sale.sale_date} · qty {formatQty(qty)}
+                      <p className="meta mt-1 text-sm text-muted">
+                        <span>{customer}</span>
+                        <span className="tabular-nums">{sale.sale_date}</span>
+                        <span>qty {formatQty(qty)}</span>
                       </p>
-                      <p className="mt-1 text-sm tabular-nums">
-                        {formatMmk(Number(sale.total_mmk))} · paid{" "}
-                        {formatMmk(Number(sale.paid_amount_mmk))} · profit{" "}
-                        {formatMmk(Number(sale.gross_profit_mmk))}
+                      <p className="meta mt-1 text-sm tabular-nums">
+                        <span className="font-semibold">{formatMmk(Number(sale.total_mmk))}</span>
+                        <span>paid {formatMmk(Number(sale.paid_amount_mmk))}</span>
+                        <span>profit {formatMmk(Number(sale.gross_profit_mmk))}</span>
                       </p>
                     </div>
                     <PaymentStatusPill status={sale.payment_status} />
@@ -331,7 +333,7 @@ function SalesOrdersShell({
   ];
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="Sales"
         description="Revenue, COGS, and collections."
@@ -341,28 +343,30 @@ function SalesOrdersShell({
         backLabel="Sales"
       />
 
-      <Suspense fallback={null}>
-        <SearchFilter
-          placeholder="Search sale number, customer, or item…"
-          showArchivedToggle={false}
-        />
-      </Suspense>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <Suspense fallback={null}>
+          <SearchFilter
+            placeholder="Search sale number, customer, or item…"
+            showArchivedToggle={false}
+          />
+        </Suspense>
 
-      <div className="flex flex-wrap gap-2">
-        {filters.map((item) => {
-          const active =
-            status === item.status || (!status && !item.status);
-          return (
-            <Link
-              key={item.label}
-              href={statusHref(item.status, q)}
-              className={btnSecondaryClass}
-              aria-current={active ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
+        <div className="flex flex-wrap gap-2">
+          {filters.map((item) => {
+            const active =
+              status === item.status || (!status && !item.status);
+            return (
+              <Link
+                key={item.label}
+                href={statusHref(item.status, q)}
+                className={active ? "chip chip-on" : "chip"}
+                aria-current={active ? "page" : undefined}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
       </div>
 
       {children}

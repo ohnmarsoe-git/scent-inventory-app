@@ -19,10 +19,10 @@ export default async function NewExpensePage() {
   ]);
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="page page-narrow">
       <PageHeader
         title="New expense"
-        description="Operating expense only — not product/packaging COGS."
+        description="Operating expense only, not product/packaging COGS."
         backHref="/expenses"
         backLabel="Expenses"
       />

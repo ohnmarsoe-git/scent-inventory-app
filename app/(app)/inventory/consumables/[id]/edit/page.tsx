@@ -52,7 +52,7 @@ export default async function EditConsumablePage({ params }: PageProps) {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="page page-narrow">
       <PageHeader
         title="Edit consumable"
         description={consumable.name}

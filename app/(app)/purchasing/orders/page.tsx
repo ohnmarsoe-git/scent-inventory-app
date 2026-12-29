@@ -12,7 +12,6 @@ import { PaginationBar } from "@/components/ui/pagination-bar";
 import { SearchFilter } from "@/components/ui/search-filter";
 import { parsePageParam } from "@/lib/pagination";
 import { createClient } from "@/lib/supabase/server";
-import { btnSecondaryClass } from "@/lib/ui";
 
 function statusHref(status: string, q: string) {
   const params = new URLSearchParams();
@@ -102,7 +101,7 @@ export default async function PurchaseOrdersPage({ searchParams }: PageProps) {
       {!error ? <PreorderMoney /> : null}
 
       {error ? (
-        <p className="text-sm text-[var(--danger)]">{error.message}</p>
+        <p className="text-sm text-error">{error.message}</p>
       ) : !orders?.length ? (
         <EmptyState
           title="No purchase orders"
@@ -138,7 +137,7 @@ function PurchaseOrdersShell({
   ];
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="Purchase orders"
         description="Pre-orders stay Ordered until the bottle arrives. Paid money is invested in that stock. Left to pay is still owed."
@@ -148,27 +147,29 @@ function PurchaseOrdersShell({
         backLabel="Purchasing"
       />
 
-      <Suspense fallback={null}>
-        <SearchFilter
-          placeholder="Search PO number, supplier, or item…"
-          showArchivedToggle={false}
-        />
-      </Suspense>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <Suspense fallback={null}>
+          <SearchFilter
+            placeholder="Search PO number, supplier, or item…"
+            showArchivedToggle={false}
+          />
+        </Suspense>
 
-      <div className="flex flex-wrap gap-2 text-sm">
-        {filters.map((item) => {
-          const active = status === item.status || (!status && !item.status);
-          return (
-            <Link
-              key={item.label}
-              href={statusHref(item.status, q)}
-              className={btnSecondaryClass}
-              aria-current={active ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
+        <div className="flex flex-wrap gap-2">
+          {filters.map((item) => {
+            const active = status === item.status || (!status && !item.status);
+            return (
+              <Link
+                key={item.label}
+                href={statusHref(item.status, q)}
+                className={active ? "chip chip-on" : "chip"}
+                aria-current={active ? "page" : undefined}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
       </div>
 
       {children}

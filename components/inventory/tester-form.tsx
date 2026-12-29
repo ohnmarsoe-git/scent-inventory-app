@@ -7,7 +7,6 @@ import { useForm, useWatch } from "react-hook-form";
 import { recordTester } from "@/lib/actions/tester";
 import {
   btnPrimaryClass,
-  btnSecondaryClass,
   fieldClass,
   formatMmk,
   labelClass,
@@ -83,7 +82,7 @@ export function TesterForm({ sources }: TesterFormProps) {
 
   if (!sources.length) {
     return (
-      <p className="border border-[var(--stroke)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--muted)]">
+      <p className="summary text-muted">
         No perfume liquid in stock. Receive a bottle before pouring a tester.
       </p>
     );
@@ -96,7 +95,7 @@ export function TesterForm({ sources }: TesterFormProps) {
         <select className={fieldClass} {...register("perfume_id")}>
           {sources.map((item) => (
             <option key={item.perfume_id} value={item.perfume_id}>
-              {item.label} · {roundMl(item.quantity_ml)} ml left
+              {item.label}, {roundMl(item.quantity_ml)} ml left
             </option>
           ))}
         </select>
@@ -108,7 +107,7 @@ export function TesterForm({ sources }: TesterFormProps) {
           {source && source.quantity_ml > 0 ? (
             <button
               type="button"
-              className="text-xs text-[var(--muted)] underline-offset-2 hover:underline"
+              className="text-xs text-muted underline-offset-2 hover:underline"
               onClick={useAllRemaining}
             >
               Use all left ({roundMl(source.quantity_ml)} ml)
@@ -120,7 +119,8 @@ export function TesterForm({ sources }: TesterFormProps) {
             <button
               key={size}
               type="button"
-              className={sizeMl === size ? btnPrimaryClass : btnSecondaryClass}
+              aria-pressed={sizeMl === size}
+              className={sizeMl === size ? "chip chip-on" : "chip"}
               onClick={() => setSize(size)}
             >
               {size}ml
@@ -128,7 +128,8 @@ export function TesterForm({ sources }: TesterFormProps) {
           ))}
           <button
             type="button"
-            className={!isPreset && sizeMl > 0 ? btnPrimaryClass : btnSecondaryClass}
+            aria-pressed={!isPreset && sizeMl > 0}
+            className={!isPreset && sizeMl > 0 ? "chip chip-on" : "chip"}
             onClick={() => {
               if (isPreset) setSize(2.5);
             }}
@@ -142,10 +143,11 @@ export function TesterForm({ sources }: TesterFormProps) {
           step="0.01"
           inputMode="decimal"
           className={fieldClass}
+          aria-label="Millilitres"
           placeholder="e.g. 2.5"
           {...register("size_ml", { valueAsNumber: true })}
         />
-        <p className="text-xs text-[var(--muted)]">
+        <p className="text-xs text-muted">
           Pour size, or leftover millilitres to write off as a tester (e.g. 2.5).
         </p>
       </div>
@@ -159,7 +161,7 @@ export function TesterForm({ sources }: TesterFormProps) {
           className={fieldClass}
           {...register("quantity", { valueAsNumber: true })}
         />
-        <p className="text-xs text-[var(--muted)]">
+        <p className="text-xs text-muted">
           Usually 1 for a leftover bottle. Use more for several same-size pours.
         </p>
       </label>
@@ -173,11 +175,11 @@ export function TesterForm({ sources }: TesterFormProps) {
         />
       </label>
 
-      <div className="border border-[var(--stroke)] bg-[var(--surface)] px-3 py-3 text-sm">
+      <div className="summary">
         <p className="tabular-nums">
-          Uses {preview.ml} ml · cost {formatMmk(preview.cost)}
+          Uses {preview.ml} ml, cost {formatMmk(preview.cost)}
         </p>
-        <p className="mt-1 text-[var(--muted)]">
+        <p className="mt-1 text-muted">
           {preview.left >= 0
             ? `${preview.left} ml left in stock after this.`
             : "Not enough millilitres."}
@@ -185,7 +187,7 @@ export function TesterForm({ sources }: TesterFormProps) {
       </div>
 
       {serverError ? (
-        <p className="text-sm text-[var(--danger)]" role="alert">
+        <p className="text-sm text-error" role="alert">
           {serverError}
         </p>
       ) : null}

@@ -87,7 +87,7 @@ export default async function EditPerfumePage({ params }: PageProps) {
       : brandOptions.find((b) => b.id === perfume!.brand_id)?.name ?? "";
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="page page-narrow">
       <PageHeader
         title="Edit perfume"
         description={perfume.name}

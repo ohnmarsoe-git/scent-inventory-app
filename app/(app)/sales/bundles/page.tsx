@@ -76,7 +76,7 @@ export default async function BundleSetsPage({ searchParams }: PageProps) {
   }
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="page">
       <PageHeader
         title="Bundle sets"
         description="Discovery kits (2ml / 3ml / …). Sell/ml and margin use current liquid cost."
@@ -91,15 +91,15 @@ export default async function BundleSetsPage({ searchParams }: PageProps) {
       </Suspense>
 
       {missingTable ? (
-        <p className="border border-[var(--stroke)] bg-[var(--surface)] p-4 text-sm text-[var(--muted)]">
+        <p className="panel text-sm text-muted">
           Bundle tables are not in the database yet. In Supabase SQL Editor, run{" "}
-          <code className="text-[var(--ink)]">
+          <code className="text-ink">
             supabase/migrations/20261031150000_bundle_sets.sql
           </code>
           , then refresh.
         </p>
       ) : error ? (
-        <p className="text-sm text-[var(--danger)]">{error.message}</p>
+        <p className="text-sm text-error">{error.message}</p>
       ) : !bundles?.length ? (
         <EmptyState
           title="No bundle sets yet"
@@ -107,18 +107,18 @@ export default async function BundleSetsPage({ searchParams }: PageProps) {
         />
       ) : (
         <>
-          <div className="hidden overflow-hidden border border-[var(--stroke)] bg-[var(--surface)] md:block">
+          <div className="table-wrap hidden md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--stroke)] text-xs uppercase tracking-[0.12em] text-[var(--muted)]">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 font-medium">Bundle</th>
-                  <th className="px-4 py-3 font-medium">Size</th>
-                  <th className="px-4 py-3 font-medium">Scents</th>
-                  <th className="px-4 py-3 font-medium">Sale price</th>
-                  <th className="px-4 py-3 font-medium">Sell / ml</th>
-                  <th className="px-4 py-3 font-medium">Margin</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium" />
+                  <th className="px-3 py-2 font-semibold">Bundle</th>
+                  <th className="px-3 py-2 font-semibold">Size</th>
+                  <th className="px-3 py-2 font-semibold">Scents</th>
+                  <th className="px-3 py-2 font-semibold">Sale price</th>
+                  <th className="px-3 py-2 font-semibold">Sell / ml</th>
+                  <th className="px-3 py-2 font-semibold">Margin</th>
+                  <th className="px-3 py-2 font-semibold">Status</th>
+                  <th className="px-3 py-2 font-semibold" />
                 </tr>
               </thead>
               <tbody>
@@ -130,30 +130,30 @@ export default async function BundleSetsPage({ searchParams }: PageProps) {
                   return (
                     <tr
                       key={bundle.id}
-                      className="border-b border-[var(--stroke)] last:border-0"
+                      className="border-b border-rule last:border-0"
                     >
-                      <td className="px-4 py-3 font-medium">{bundle.name}</td>
-                      <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                      <td className="px-3 py-3 font-medium">{bundle.name}</td>
+                      <td className="px-3 py-3 tabular-nums text-muted">
                         {Number(bundle.size_ml)} ml
                       </td>
-                      <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                      <td className="px-3 py-3 tabular-nums text-muted">
                         {scentCount}
                       </td>
-                      <td className="px-4 py-3 tabular-nums">
+                      <td className="px-3 py-3 tabular-nums">
                         {formatMmk(Number(bundle.sale_price_mmk))}
                       </td>
-                      <td className="px-4 py-3 tabular-nums text-[var(--muted)]">
+                      <td className="px-3 py-3 tabular-nums text-muted">
                         {quote.pricePerMl != null
                           ? `${formatMmk(Math.round(quote.pricePerMl))}/ml`
                           : "—"}
                       </td>
-                      <td className="px-4 py-3 tabular-nums">
+                      <td className="px-3 py-3 tabular-nums">
                         {formatMargin(quote.margin)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         <StatusPill active={bundle.is_active} />
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         <div className="flex justify-end gap-2">
                           <Link
                             href={`/sales/bundles/${bundle.id}/edit`}
@@ -175,7 +175,7 @@ export default async function BundleSetsPage({ searchParams }: PageProps) {
             </table>
           </div>
 
-          <div className="space-y-3 md:hidden">
+          <div className="rows md:hidden">
             {bundles.map((bundle) => {
               const scentCount = Array.isArray(bundle.bundle_set_items)
                 ? bundle.bundle_set_items.length
@@ -184,20 +184,20 @@ export default async function BundleSetsPage({ searchParams }: PageProps) {
               return (
                 <div
                   key={bundle.id}
-                  className="border border-[var(--stroke)] bg-[var(--surface)] p-4"
+                  className="row block"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-medium">{bundle.name}</p>
-                      <p className="mt-1 text-sm text-[var(--muted)]">
-                        {Number(bundle.size_ml)} ml · {scentCount} scents ·{" "}
+                      <p className="mt-1 text-sm text-muted">
+                        {Number(bundle.size_ml)} ml, {scentCount} scents,{" "}
                         {formatMmk(Number(bundle.sale_price_mmk))}
                       </p>
                       <p className="mt-1 text-sm tabular-nums">
                         {quote.pricePerMl != null
                           ? `${formatMmk(Math.round(quote.pricePerMl))}/ml`
                           : "—"}
-                        {" · "}
+                        {", "}
                         Margin {formatMargin(quote.margin)}
                       </p>
                     </div>
