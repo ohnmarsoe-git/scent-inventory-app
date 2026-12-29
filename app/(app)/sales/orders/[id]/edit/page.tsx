@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { SaleForm } from "@/components/sales/sale-form";
 import { PageHeader } from "@/components/ui/page-header";
-import { loadCapExtras, loadPackagingCosts } from "@/lib/packaging-costs";
+import { loadCapExtras, loadLeftMlSetup, loadPackagingCosts } from "@/lib/packaging-costs";
 import { perfumeLabel, asOne } from "@/lib/supabase/relations";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,6 +22,7 @@ export default async function EditSalePage({ params }: PageProps) {
     bundleResult,
     packaging,
     caps,
+    leftMl,
   ] = await Promise.all([
     supabase
       .from("sales")
@@ -55,6 +56,7 @@ export default async function EditSalePage({ params }: PageProps) {
       .order("name"),
     loadPackagingCosts(),
     loadCapExtras(),
+    loadLeftMlSetup(),
   ]);
 
   if (!sale || sale.is_voided) notFound();
@@ -155,6 +157,7 @@ export default async function EditSalePage({ params }: PageProps) {
         prices={prices}
         packaging={packaging}
         caps={caps}
+        leftMl={leftMl}
         bundles={bundles}
         initialCustomerId={sale.customer_id}
         initialCustomerName={customer?.name ?? ""}

@@ -4,7 +4,12 @@ import { revalidatePath } from "next/cache";
 
 import { actionError, type ActionResult } from "@/lib/actions/result";
 import { createClient } from "@/lib/supabase/server";
-import { upsertPriceListSchema, priceListCostBasisSchema } from "@/lib/validations/pricing";
+import {
+  leftMlPricingSchema,
+  upsertPriceListSchema,
+  priceListCostBasisSchema,
+} from "@/lib/validations/pricing";
+import { LEFT_ML_MIGRATION_HINT } from "@/lib/domain/left-ml-pricing";
 import { BOTTLE_COST_SIZES, parseToolSizes } from "@/lib/domain/pricing";
 
 function revalidatePricing() {
@@ -132,6 +137,28 @@ export async function setInventoryListPrice(
     return { ok: true, id: inventoryItemId };
   } catch (error) {
     return actionError(error, "Could not update list price.");
+  }
+}
+
+/** Save the All left cost build-up, target margin, and edited prices. */
+export async function saveLeftMlPricing(input: unknown): Promise<ActionResult> {
+  try {
+    const parsed = leftMlPricingSchema.parse(input);
+    const supabase = await requireUser();
+    const { error } = await supabase
+      .from("app_settings")
+      .update({ left_ml_pricing: parsed })
+      .eq("id", 1);
+    if (error) {
+      if (error.message?.includes("left_ml_pricing")) {
+        return { ok: false, error: LEFT_ML_MIGRATION_HINT };
+      }
+      return actionError(error, "Could not save left ml pricing.");
+    }
+    revalidatePricing();
+    return { ok: true };
+  } catch (error) {
+    return actionError(error, "Could not save left ml pricing.");
   }
 }
 

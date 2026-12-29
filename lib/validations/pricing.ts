@@ -23,4 +23,17 @@ export const priceListCostBasisSchema = z.object({
   }),
 });
 
+export const leftMlPricingSchema = z.object({
+  items: z.record(z.string().uuid(), z.coerce.number().positive()),
+  bottleCharge: z.coerce.number().min(0),
+  marginPercent: z.coerce.number().min(20).max(25),
+  overrides: z.record(
+    z.string().uuid(),
+    z.object({
+      ml: z.coerce.number().positive(),
+      price: z.coerce.number().positive(),
+    }),
+  ),
+});
+
 export type PriceListCellInput = z.infer<typeof priceListCellSchema>;

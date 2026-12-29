@@ -76,6 +76,7 @@ export type Database = {
           normal_bottle_mmk: Record<string, number> | null;
           price_list_tool_ids: string[];
           price_list_tool_sizes: number[] | null;
+          left_ml_pricing: Record<string, unknown> | null;
           created_at: string;
           updated_at: string;
         };
@@ -87,6 +88,7 @@ export type Database = {
           normal_bottle_mmk?: Record<string, number> | null;
           price_list_tool_ids?: string[];
           price_list_tool_sizes?: number[] | null;
+          left_ml_pricing?: Record<string, unknown> | null;
         };
         Update: Partial<Database["public"]["Tables"]["app_settings"]["Insert"]>;
       };

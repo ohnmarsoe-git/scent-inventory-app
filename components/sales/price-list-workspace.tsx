@@ -8,6 +8,7 @@ import {
   type PriceListPerfume,
 } from "@/components/sales/price-list-editor";
 import { PriceListExportLinks } from "@/components/sales/price-list-export-links";
+import type { LeftMlSetup } from "@/lib/domain/left-ml-pricing";
 import type {
   BottleCostSize,
   CapChoice,
@@ -28,6 +29,7 @@ type PriceListWorkspaceProps = {
   stockBottles: Partial<Record<BottleCostSize, number>>;
   caps: CapExtras;
   capItems: CapChoice[];
+  leftMl: LeftMlSetup;
 };
 
 export function PriceListWorkspace({
@@ -42,6 +44,7 @@ export function PriceListWorkspace({
   stockBottles,
   caps,
   capItems,
+  leftMl,
 }: PriceListWorkspaceProps) {
   return (
     <div className="space-y-4">
@@ -89,6 +92,7 @@ export function PriceListWorkspace({
           stockBottles={stockBottles}
           caps={caps}
           capItems={capItems}
+          leftMl={leftMl}
         />
       )}
     </div>

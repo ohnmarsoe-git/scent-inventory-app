@@ -2,7 +2,20 @@
 
 import { useMemo, useState, useTransition } from "react";
 
-import { savePriceListCosts, upsertPriceList } from "@/lib/actions/pricing";
+import { LeftMlMargin, LeftMlSettings } from "@/components/sales/left-ml-pricing";
+import { saveLeftMlPricing, savePriceListCosts, upsertPriceList } from "@/lib/actions/pricing";
+import {
+  EMPTY_LEFT_ML_SETUP,
+  LEFT_ML_MIGRATION_HINT,
+  leftMlItems,
+  leftMlOverrideFor,
+  leftMlQuote,
+  roundMl,
+  splitBottleStock,
+  type LeftMlOverride,
+  type LeftMlPricing,
+  type LeftMlSetup,
+} from "@/lib/domain/left-ml-pricing";
 import {
   BOTTLE_COST_SIZES,
   PRICE_LIST_SIZES,
@@ -50,10 +63,11 @@ type PriceListEditorProps = {
   stockBottles: Partial<Record<BottleCostSize, number>>;
   caps: CapExtras;
   capItems: CapChoice[];
+  leftMl?: LeftMlSetup;
 };
 
 type ViewMode = "check" | "edit";
-type SizeFilter = "all" | PriceListSize;
+type SizeFilter = "all" | "left" | PriceListSize;
 
 function cellKey(perfumeId: string, sizeMl: number) {
   return `${perfumeId}:${sizeMl}`;
@@ -100,6 +114,21 @@ function cellMarginInfo(
   };
 }
 
+function stockSplit(perfume: PriceListPerfume) {
+  return splitBottleStock(perfume.quantityMl, perfume.bottleSizeMl);
+}
+
+function stockLabel(perfume: PriceListPerfume) {
+  const split = stockSplit(perfume);
+  const total = `${formatMl(perfume.quantityMl)} ml`;
+  if (!split.fullBottles) return total;
+  return `${total} (${split.leftMl} ml + ${split.fullBottles} × ${split.bottleMl} ml bottle${split.fullBottles === 1 ? "" : "s"})`;
+}
+
+function formatMl(ml: number) {
+  return Math.round(ml * 100) / 100;
+}
+
 function marginTone(health: MarginHealth) {
   if (health === "below_cost" || health === "thin") return "text-[var(--danger)]";
   if (health === "ok") return "text-[var(--success)]";
@@ -123,6 +152,7 @@ export function PriceListEditor({
   stockBottles,
   caps,
   capItems,
+  leftMl = EMPTY_LEFT_ML_SETUP,
 }: PriceListEditorProps) {
   const baseline = useMemo(() => {
     const next: Record<string, number> = {};
@@ -166,6 +196,15 @@ export function PriceListEditor({
   const [bumpPercent, setBumpPercent] = useState("10");
   const [bumpBrand, setBumpBrand] = useState("all");
   const [bumpMessage, setBumpMessage] = useState<string | null>(null);
+  const [leftPricing, setLeftPricing] = useState<LeftMlPricing>(leftMl.pricing);
+  const [leftDrafts, setLeftDrafts] = useState<Record<string, string>>(() => {
+    const next: Record<string, string> = {};
+    for (const perfume of perfumes) {
+      const saved = leftMlOverrideFor(leftMl.pricing, perfume.id, stockSplit(perfume).leftMl);
+      if (saved) next[perfume.id] = String(saved);
+    }
+    return next;
+  });
 
   const packaging = useMemo(() => {
     const bottleBySize: Partial<Record<BottleCostSize, number>> = {};
@@ -189,6 +228,9 @@ export function PriceListEditor({
     [sizeFilter],
   );
 
+  const showLeft = sizeFilter === "all" || sizeFilter === "left";
+  const singleColumn = sizeFilter !== "all";
+
   const soldOutCount = useMemo(
     () => perfumes.filter((p) => !(p.quantityMl > 0)).length,
     [perfumes],
@@ -206,10 +248,74 @@ export function PriceListEditor({
       ) {
         return false;
       }
+      if (sizeFilter === "left" && !(p.quantityMl > 0)) return false;
       if (!q) return true;
       return p.label.toLowerCase().includes(q);
     });
-  }, [perfumes, query, showSoldOut]);
+  }, [perfumes, query, showSoldOut, sizeFilter]);
+
+  function leftQuoteFor(perfume: PriceListPerfume) {
+    const quote = leftMlQuote({
+      costPerMl: perfume.costPerMl,
+      ml: stockSplit(perfume).leftMl,
+      choices: leftMl.choices,
+      items: leftPricing.items,
+      bottleCharge: leftPricing.bottleCharge,
+      marginPercent: leftPricing.marginPercent,
+    });
+    const draft = Number(leftDrafts[perfume.id] ?? 0);
+    const custom = Number.isFinite(draft) && draft > 0;
+    return { ...quote, custom, price: custom ? Math.round(draft) : quote.suggested };
+  }
+
+  function renderLeftEditor(perfume: PriceListPerfume, inputClass: string) {
+    if (!(perfume.quantityMl > 0)) return <span className="text-[var(--muted)]">—</span>;
+    const quote = leftQuoteFor(perfume);
+    return (
+      <>
+        <input
+          type="number"
+          min="0"
+          step="1"
+          inputMode="numeric"
+          aria-label={`Left ml price for ${perfume.label}`}
+          className={inputClass}
+          value={leftDrafts[perfume.id] ?? (quote.suggested || "")}
+          placeholder="—"
+          onChange={(e) =>
+            setLeftDrafts((prev) => ({ ...prev, [perfume.id]: e.target.value }))
+          }
+        />
+        <div className="mt-1 font-medium">
+          <LeftMlMargin price={quote.price} cost={quote.cost} />
+        </div>
+        {quote.cost > 0 ? (
+          <p className="text-[11px] tabular-nums text-[var(--muted)]">
+            Cost {formatMmk(quote.cost)}
+            <br />
+            20–25%: {formatMmk(quote.low)} – {formatMmk(quote.high)}
+          </p>
+        ) : (
+          <p className="text-[11px] text-[var(--muted)]">No cost/ml</p>
+        )}
+        {quote.custom && quote.suggested > 0 ? (
+          <button
+            type="button"
+            className="text-[11px] text-[var(--accent)] underline"
+            onClick={() =>
+              setLeftDrafts((prev) => {
+                const next = { ...prev };
+                delete next[perfume.id];
+                return next;
+              })
+            }
+          >
+            Use {formatMmk(quote.suggested)}
+          </button>
+        ) : null}
+      </>
+    );
+  }
 
   const brands = useMemo(() => {
     const set = new Set<string>();
@@ -308,18 +414,65 @@ export function PriceListEditor({
       }
     }
 
-    if (!cells.length) {
+    const overrides: Record<string, LeftMlOverride> = {};
+    const savedOverrides: Record<string, LeftMlOverride> = {};
+    for (const perfume of perfumes) {
+      const saved = leftMlOverrideFor(leftMl.pricing, perfume.id, stockSplit(perfume).leftMl);
+      if (saved) savedOverrides[perfume.id] = { ml: roundMl(stockSplit(perfume).leftMl), price: saved };
+      const raw = (leftDrafts[perfume.id] ?? "").trim();
+      if (!(perfume.quantityMl > 0) || raw === "") continue;
+      const num = Number(raw);
+      if (!Number.isFinite(num) || num < 0) {
+        setError(`Invalid left ml price for ${perfume.label}`);
+        return;
+      }
+      if (num > 0) {
+        overrides[perfume.id] = { ml: roundMl(stockSplit(perfume).leftMl), price: Math.round(num) };
+      }
+    }
+    const items: Record<string, number> = {};
+    for (const item of leftMlItems(leftMl.choices, leftPricing.items)) {
+      items[item.id] = item.quantity;
+    }
+    const nextLeft: LeftMlPricing = { ...leftPricing, items, overrides };
+    const fingerprint = (value: LeftMlPricing) =>
+      JSON.stringify([
+        Object.entries(value.items).sort(),
+        value.bottleCharge,
+        value.marginPercent,
+        Object.entries(value.overrides)
+          .map(([id, entry]) => [id, entry.ml, entry.price])
+          .sort(),
+      ]);
+    const leftChanged =
+      fingerprint(nextLeft) !==
+      fingerprint({ ...leftMl.pricing, overrides: savedOverrides });
+
+    if (!cells.length && !leftChanged) {
       setMessage("No changes to save.");
       return;
     }
 
     startTransition(async () => {
-      const result = await upsertPriceList({ cells });
-      if (!result.ok) {
-        setError(result.error);
-        return;
+      let saved = "";
+      if (cells.length) {
+        const result = await upsertPriceList({ cells });
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        saved = `Saved ${result.updated ?? cells.length} price(s).`;
       }
-      setMessage(`Saved ${result.updated ?? cells.length} price(s).`);
+      if (leftChanged) {
+        const result = await saveLeftMlPricing(nextLeft);
+        if (!result.ok) {
+          if (saved) setMessage(saved);
+          setError(result.error);
+          return;
+        }
+        saved = saved ? `${saved} Saved left ml pricing.` : "Saved left ml pricing.";
+      }
+      setMessage(saved);
     });
   }
 
@@ -505,6 +658,13 @@ export function PriceListEditor({
               {size}ml
             </button>
           ))}
+          <button
+            type="button"
+            className={sizeFilter === "left" ? btnPrimaryClass : btnSecondaryClass}
+            onClick={() => setSizeFilter("left")}
+          >
+            Left ml
+          </button>
           <span className="ml-auto text-sm text-[var(--muted)]">
             {filtered.length} scent{filtered.length === 1 ? "" : "s"}
           </span>
@@ -785,17 +945,50 @@ export function PriceListEditor({
         </p>
       ) : null}
 
+      {showLeft ? (
+        <details
+          className="border border-[var(--stroke)] bg-[var(--surface)]"
+          open={mode === "edit" || sizeFilter === "left"}
+        >
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-[var(--ink)]">
+            Left ml pricing
+            <span className="ml-2 font-normal text-[var(--muted)]">
+              ({leftPricing.marginPercent}% margin)
+            </span>
+          </summary>
+          <div className="space-y-3 border-t border-[var(--stroke)] p-4">
+            {!leftMl.available ? (
+              <p className="text-xs text-[var(--danger)]">{LEFT_ML_MIGRATION_HINT}</p>
+            ) : null}
+            <LeftMlSettings
+              choices={leftMl.choices}
+              value={leftPricing}
+              editable={mode === "edit"}
+              onChange={setLeftPricing}
+            />
+            <p className="text-xs text-[var(--muted)]">
+              {mode === "edit"
+                ? "Edit any Left ml price below, then Save prices. An edited price lasts until that scent's stock changes."
+                : "Switch to Edit to change these costs or a Left ml price."}
+            </p>
+          </div>
+        </details>
+      ) : null}
+
       {!filtered.length ? (
         <p className="text-sm text-[var(--muted)]">
-          {showSoldOut
-            ? "No perfumes match."
-            : "No Decant pour scents match. Set Price list to Decant pour or Both on Inventory → Perfumes, or tick Sold out for empty Both-channel bottles."}
+          {sizeFilter === "left"
+            ? "No scents with liquid left match."
+            : showSoldOut
+              ? "No perfumes match."
+              : "No Decant pour scents match. Set Price list to Decant pour or Both on Inventory → Perfumes, or tick Sold out for empty Both-channel bottles."}
         </p>
       ) : mode === "check" ? (
         <div className="overflow-hidden border border-[var(--stroke)] bg-[var(--surface)]">
           <ul className="divide-y divide-[var(--stroke)]">
             {filtered.map((perfume) => {
               const soldOut = !(perfume.quantityMl > 0);
+              const left = leftQuoteFor(perfume);
               return (
                 <li
                   key={perfume.id}
@@ -816,7 +1009,7 @@ export function PriceListEditor({
                       </span>
                     ) : (
                       <span className="text-xs tabular-nums text-[var(--muted)]">
-                        {Math.round(perfume.quantityMl * 100) / 100} ml
+                        {stockLabel(perfume)}
                       </span>
                     )}
                   </div>
@@ -824,9 +1017,10 @@ export function PriceListEditor({
                   <div
                     className={cn(
                       "mt-3 grid gap-2",
-                      visibleSizes.length === 1
+                      singleColumn
                         ? "grid-cols-1 max-w-xs"
                         : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5",
+                      sizeFilter === "left" && "hidden",
                     )}
                   >
                     {visibleSizes.map((size) => {
@@ -882,6 +1076,31 @@ export function PriceListEditor({
                       );
                     })}
                   </div>
+                  {showLeft && !soldOut ? (
+                    <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1 border border-dashed border-[var(--accent)] bg-[var(--canvas)] px-3 py-2.5">
+                      <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                        All left · {formatMl(left.ml)}ml
+                      </p>
+                      <p
+                        className={cn(
+                          "font-[family-name:var(--font-display)] tabular-nums tracking-[-0.02em] text-[var(--ink)]",
+                          singleColumn ? "text-3xl" : "text-xl",
+                        )}
+                      >
+                        {left.price > 0 ? formatMmk(left.price) : "—"}
+                      </p>
+                      <LeftMlMargin price={left.price} cost={left.cost} />
+                      {left.cost > 0 ? (
+                        <p className="text-[11px] tabular-nums text-[var(--muted)] sm:ml-auto">
+                          Cost {formatMmk(left.cost)} · 20–25%: {formatMmk(left.low)} –{" "}
+                          {formatMmk(left.high)}
+                          {left.custom ? " · Edited" : ""}
+                        </p>
+                      ) : (
+                        <p className="text-[11px] text-[var(--muted)]">No cost/ml</p>
+                      )}
+                    </div>
+                  ) : null}
                 </li>
               );
             })}
@@ -901,6 +1120,9 @@ export function PriceListEditor({
                       {size}ml
                     </th>
                   ))}
+                  {showLeft ? (
+                    <th className="px-2 py-3 font-medium">Left ml</th>
+                  ) : null}
                 </tr>
               </thead>
               <tbody>
@@ -925,7 +1147,7 @@ export function PriceListEditor({
                           </span>
                         ) : (
                           <span className="ml-2 text-[11px] font-normal tabular-nums text-[var(--muted)]">
-                            {Math.round(perfume.quantityMl * 100) / 100} ml
+                            {stockLabel(perfume)}
                           </span>
                         )}
                       </td>
@@ -979,6 +1201,14 @@ export function PriceListEditor({
                           </td>
                         );
                       })}
+                      {showLeft ? (
+                        <td className="min-w-[8rem] px-2 py-1.5 align-top">
+                          {renderLeftEditor(
+                            perfume,
+                            "w-full min-w-[5.5rem] border border-[var(--stroke)] bg-[var(--canvas)] px-2 py-1.5 tabular-nums outline-none focus:border-[var(--accent)]",
+                          )}
+                        </td>
+                      ) : null}
                     </tr>
                   );
                 })}
@@ -1004,14 +1234,14 @@ export function PriceListEditor({
                       </span>
                     ) : (
                       <span className="ml-2 text-[11px] font-normal tabular-nums text-[var(--muted)]">
-                        {Math.round(perfume.quantityMl * 100) / 100} ml
+                        {stockLabel(perfume)}
                       </span>
                     )}
                   </p>
                   <div
                     className={cn(
                       "mt-3 grid gap-2",
-                      visibleSizes.length === 1
+                      singleColumn
                         ? "grid-cols-1"
                         : "grid-cols-2",
                     )}
@@ -1063,6 +1293,14 @@ export function PriceListEditor({
                         </label>
                       );
                     })}
+                    {showLeft && !soldOut ? (
+                      <div className="space-y-1">
+                        <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                          Left {formatMl(stockSplit(perfume).leftMl)}ml
+                        </p>
+                        {renderLeftEditor(perfume, fieldClass)}
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               );

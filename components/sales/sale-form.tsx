@@ -3,13 +3,25 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 
+import { LeftMlMargin, LeftMlMarginSelect } from "@/components/sales/left-ml-pricing";
 import { findOrCreateCustomerByName } from "@/lib/actions/customers";
 import { createSale, updateSale } from "@/lib/actions/sales";
 import { allocateBundleUnitPrices } from "@/lib/domain/bundles";
 import {
+  EMPTY_LEFT_ML_SETUP,
+  isLabourItem,
+  leftMlHealth,
+  leftMlItems,
+  leftMlOverrideFor,
+  leftMlQuote,
+  priceAtMargin,
+  splitBottleStock,
+  type LeftMlSetup,
+} from "@/lib/domain/left-ml-pricing";
+import {
   PRESENT_SIZES,
   SALE_SIZES,
-  fullBottleSizesFor,
+  fullSizeRowSizes,
   resolveSellPrice,
   resolveFullSizePrice,
   quoteCogs,
@@ -72,6 +84,7 @@ type SaleFormProps = {
   prices: Record<string, number>;
   packaging: PackagingCosts;
   caps: CapExtras;
+  leftMl?: LeftMlSetup;
   bundles?: BundleOption[];
   initialCustomerId?: string | null;
   initialCustomerName?: string;
@@ -79,6 +92,14 @@ type SaleFormProps = {
   initialDiscountMmk?: number;
   initialNotes?: string | null;
   initialLines?: SaleFormInitialLine[];
+};
+
+type LeftLine = {
+  items: Record<string, number>;
+  bottleCharge: number;
+  marginPercent: number;
+  /** False once the build-up changes, so the saved price list value is dropped. */
+  useSaved: boolean;
 };
 
 type Line = {
@@ -89,6 +110,8 @@ type Line = {
   line_discount_mmk: number;
   price_touched: boolean;
   sell_all: boolean;
+  /** Cost build-up for All left lines. */
+  left?: LeftLine;
   full_bottle: boolean;
   with_cap: boolean;
   is_present: boolean;
@@ -146,14 +169,28 @@ function fullSizeQuoteFor(
   });
 }
 
+function sealedSizesFor(bottle: BottleOption, prices: Record<string, number>) {
+  const prefix = `${bottle.perfume_id}:`;
+  const savedBySize: Record<number, number> = {};
+  for (const [key, price] of Object.entries(prices)) {
+    if (key.startsWith(prefix)) savedBySize[Number(key.slice(prefix.length))] = price;
+  }
+  return fullSizeRowSizes({
+    label: bottle.label,
+    bottleSizeMl: bottle.bottle_size_ml,
+    savedBySize,
+  });
+}
+
 function isFullBottleLine(
   bottle: BottleOption | undefined,
   sizeMl: number,
   withCap: boolean,
+  prices: Record<string, number>,
   isPresent = false,
 ) {
   if (!bottle || withCap || isPresent || !(sizeMl > 0)) return false;
-  return fullBottleSizesFor(bottle.bottle_size_ml).some(
+  return sealedSizesFor(bottle, prices).some(
     (size) => Math.abs(size - sizeMl) < 0.011,
   );
 }
@@ -167,7 +204,7 @@ function fullBottleQuotesFor(
   prices: Record<string, number>,
 ) {
   if (!bottle) return [];
-  return fullBottleSizesFor(bottle.bottle_size_ml)
+  return sealedSizesFor(bottle, prices)
     .map((size) => {
       const quote = fullSizeQuoteFor(bottle, prices, size);
       if (!quote) return null;
@@ -189,19 +226,72 @@ function priceWithCap(
   return base + capExtraForSize(caps, size);
 }
 
-function blankLine(bottles: BottleOption[], prices: Record<string, number>): Line {
+function openBottleMl(bottle: BottleOption | undefined) {
+  return bottle ? splitBottleStock(bottle.ml_on_hand, bottle.bottle_size_ml).leftMl : 0;
+}
+
+function defaultLeft(setup: LeftMlSetup): LeftLine {
+  return {
+    items: { ...setup.pricing.items },
+    bottleCharge: setup.pricing.bottleCharge,
+    marginPercent: setup.pricing.marginPercent,
+    useSaved: true,
+  };
+}
+
+function leftQuoteFor(
+  bottle: BottleOption | undefined,
+  size: number,
+  setup: LeftMlSetup,
+  left: LeftLine,
+) {
+  return leftMlQuote({
+    costPerMl: bottle?.cost_per_ml ?? 0,
+    ml: size,
+    choices: setup.choices,
+    items: left.items,
+    bottleCharge: left.bottleCharge,
+    marginPercent: left.marginPercent,
+  });
+}
+
+function allLeftPrice(
+  bottle: BottleOption | undefined,
+  size: number,
+  prices: Record<string, number>,
+  setup: LeftMlSetup,
+  left: LeftLine,
+  capExtra = 0,
+) {
+  if (!bottle) return 0;
+  const quote = leftQuoteFor(bottle, size, setup, left);
+  const saved = left.useSaved ? leftMlOverrideFor(setup.pricing, bottle.perfume_id, size) : null;
+  if (saved) return saved + capExtra;
+  if (quote.cost > 0) return priceAtMargin(quote.cost + capExtra, left.marginPercent);
+  return priceFor(bottle, size, prices) + left.bottleCharge + capExtra;
+}
+
+function blankLine(
+  bottles: BottleOption[],
+  prices: Record<string, number>,
+  setup: LeftMlSetup,
+): Line {
   const bottle = bottles[0];
-  const left = bottle?.ml_on_hand ?? 0;
+  const left = openBottleMl(bottle);
   const sellAll = left > 0 && left < 10;
   const size = sellAll ? left : 10;
+  const leftLine = defaultLeft(setup);
   return {
     perfume_id: bottle?.perfume_id ?? "",
     size_ml: size,
     quantity: 1,
-    unit_sale_price_mmk: priceFor(bottle, size, prices),
+    unit_sale_price_mmk: sellAll
+      ? allLeftPrice(bottle, size, prices, setup, leftLine)
+      : priceFor(bottle, size, prices),
     line_discount_mmk: 0,
     price_touched: false,
     sell_all: sellAll,
+    left: sellAll ? leftLine : undefined,
     full_bottle: false,
     with_cap: false,
     is_present: false,
@@ -229,6 +319,7 @@ export function SaleForm({
   prices,
   packaging,
   caps,
+  leftMl = EMPTY_LEFT_ML_SETUP,
   bundles = [],
   initialCustomerId = null,
   initialCustomerName = "",
@@ -260,7 +351,7 @@ export function SaleForm({
       return initialLines.map((line) => {
         const bottle = bottles.find((b) => b.perfume_id === line.perfume_id);
         const size = Number(line.size_ml) || 10;
-        const left = bottle?.ml_on_hand ?? 0;
+        const left = openBottleMl(bottle);
         const isPresent =
           Boolean(line.is_present) ||
           (Number(line.unit_sale_price_mmk) === 0 && isPresentSize(size));
@@ -268,6 +359,7 @@ export function SaleForm({
           bottle,
           size,
           Boolean(line.with_cap),
+          prices,
           isPresent,
         );
         const sellAll =
@@ -288,6 +380,7 @@ export function SaleForm({
             : Number(line.line_discount_mmk) || 0,
           price_touched: true,
           sell_all: sellAll,
+          left: sellAll ? { ...defaultLeft(leftMl), useSaved: false } : undefined,
           full_bottle: fullBottle,
           with_cap: Boolean(line.with_cap) && !isPresent,
           is_present: isPresent,
@@ -295,7 +388,7 @@ export function SaleForm({
         };
       });
     }
-    return [blankLine(bottles, prices)];
+    return [blankLine(bottles, prices, leftMl)];
   });
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -344,10 +437,16 @@ export function SaleForm({
       const fullQuote = line.full_bottle
         ? fullSizeQuoteFor(bottle, prices, line.size_ml)
         : null;
+      if (line.sell_all) {
+        const leftCost = leftQuoteFor(bottle, line.size_ml, leftMl, line.left ?? defaultLeft(leftMl)).cost;
+        if (!(leftCost > 0)) continue;
+        const leftHealth = leftMlHealth(lineNet(line), leftCost + capExtra);
+        if (leftHealth === "below_cost") belowCost += 1;
+        else if (leftHealth === "low") thin += 1;
+        continue;
+      }
       const cogs = line.full_bottle
         ? (fullQuote?.cogs ?? 0)
-        : line.sell_all
-          ? quoteCogs(bottle.cost_per_ml, line.size_ml, true) + capExtra
           : quoteCogs(bottle.cost_per_ml, line.size_ml, false, pack!) +
             capExtra;
       if (!(cogs > 0)) continue;
@@ -358,7 +457,7 @@ export function SaleForm({
       else if (health === "thin") thin += 1;
     }
     return { belowCost, thin };
-  }, [lines, bottles, packaging, caps, prices]);
+  }, [lines, bottles, packaging, caps, prices, leftMl]);
 
   function updateLine(index: number, patch: Partial<Line>) {
     setLines((prev) =>
@@ -449,12 +548,17 @@ export function SaleForm({
     const wantedFullSize = Number(line?.size_ml) || 0;
     const fullQuote =
       Boolean(line?.full_bottle) && !sellAll && !present && bottle
-        ? fullSizeQuoteFor(bottle, prices, wantedFullSize) ??
-          fullSizeQuoteFor(bottle, prices)
+        ? fullSizeQuoteFor(
+            bottle,
+            prices,
+            sealedSizesFor(bottle, prices).includes(wantedFullSize)
+              ? wantedFullSize
+              : sealedSizesFor(bottle, prices)[0],
+          )
         : null;
     const full = Boolean(fullQuote) && !sellAll && !present;
     const size = sellAll
-      ? (bottle?.ml_on_hand ?? 0)
+      ? openBottleMl(bottle)
       : present
         ? (line?.size_ml ?? 1)
         : full && fullQuote
@@ -464,7 +568,16 @@ export function SaleForm({
       ? 0
       : full && fullQuote
         ? fullQuote.price
-        : priceWithCap(bottle, size, prices, Boolean(line?.with_cap) && !full, caps);
+        : sellAll
+          ? allLeftPrice(
+              bottle,
+              size,
+              prices,
+              leftMl,
+              line?.left ?? defaultLeft(leftMl),
+              line?.with_cap ? capExtraForSize(caps, size) : 0,
+            )
+          : priceWithCap(bottle, size, prices, Boolean(line?.with_cap) && !full, caps);
     updateLine(index, {
       perfume_id: perfumeId,
       sell_all: sellAll,
@@ -514,11 +627,12 @@ export function SaleForm({
   }
 
   function addPresentLine() {
-    const line = blankLine(bottles, prices);
+    const line = blankLine(bottles, prices, leftMl);
     setLines((prev) => [
       ...prev,
       {
         ...line,
+        sell_all: false,
         is_present: true,
         size_ml: 1,
         quantity: 1,
@@ -533,16 +647,42 @@ export function SaleForm({
     const line = lines[index];
     const bottle = bottles.find((b) => b.perfume_id === line?.perfume_id);
     if (!bottle || bottle.ml_on_hand <= 0) return;
-    const size = Math.round(bottle.ml_on_hand * 100) / 100;
+    const size = openBottleMl(bottle);
+    const left = line?.sell_all && line.left ? line.left : defaultLeft(leftMl);
     updateLine(index, {
       sell_all: true,
+      left,
       full_bottle: false,
       is_present: false,
       size_ml: size,
       quantity: 1,
       unit_sale_price_mmk: line?.price_touched
         ? line.unit_sale_price_mmk
-        : priceWithCap(bottle, size, prices, Boolean(line?.with_cap), caps),
+        : allLeftPrice(
+            bottle,
+            size,
+            prices,
+            leftMl,
+            left,
+            line?.with_cap ? capExtraForSize(caps, size) : 0,
+          ),
+    });
+  }
+
+  function changeLeft(index: number, patch: Partial<LeftLine>) {
+    const line = lines[index];
+    if (!line?.sell_all) return;
+    const before = { ...(line.left ?? defaultLeft(leftMl)), useSaved: false };
+    const left = { ...before, ...patch };
+    const bottle = bottles.find((b) => b.perfume_id === line.perfume_id);
+    const cap = line.with_cap ? capExtraForSize(caps, line.size_ml) : 0;
+    const next = allLeftPrice(bottle, line.size_ml, prices, leftMl, left, cap);
+    const prev = allLeftPrice(bottle, line.size_ml, prices, leftMl, before, cap);
+    updateLine(index, {
+      left,
+      unit_sale_price_mmk: line.price_touched
+        ? Math.max(0, line.unit_sale_price_mmk + next - prev)
+        : next,
     });
   }
 
@@ -577,7 +717,16 @@ export function SaleForm({
       with_cap: next,
       unit_sale_price_mmk: line.price_touched
         ? Math.max(0, line.unit_sale_price_mmk + (next ? extra : -extra))
-        : priceWithCap(bottle, line.size_ml, prices, next, caps),
+        : line.sell_all
+          ? allLeftPrice(
+              bottle,
+              line.size_ml,
+              prices,
+              leftMl,
+              line.left ?? defaultLeft(leftMl),
+              next ? extra : 0,
+            )
+          : priceWithCap(bottle, line.size_ml, prices, next, caps),
     });
   }
 
@@ -854,13 +1003,17 @@ export function SaleForm({
               bottle && !line.full_bottle && !line.sell_all && !line.is_present
                 ? packagingCostForSize(packaging, line.size_ml)
                 : null;
+            const left = line.left ?? defaultLeft(leftMl);
+            const leftQuote = line.sell_all
+              ? leftQuoteFor(bottle, line.size_ml, leftMl, left)
+              : null;
             const cogs = bottle
               ? line.is_present
                 ? quoteCogs(bottle.cost_per_ml, line.size_ml, true)
                 : line.full_bottle
                   ? (activeFullQuote?.cogs ?? 0)
                   : line.sell_all
-                    ? quoteCogs(bottle.cost_per_ml, line.size_ml, true) + capExtra
+                    ? (leftQuote?.cost ?? 0) + capExtra
                     : pack == null
                       ? capExtra
                       : quoteCogs(
@@ -882,7 +1035,7 @@ export function SaleForm({
             const margin = canJudgeMargin
               ? marginRate(unitNet, cogs)
               : null;
-            const health = canJudgeMargin
+            const health = canJudgeMargin && !line.sell_all
               ? marginHealth(unitNet, cogs)
               : "unknown";
             const floor =
@@ -926,6 +1079,11 @@ export function SaleForm({
                     ) : line.full_bottle ? (
                       <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--accent)]">
                         Sealed original / mini
+                      </p>
+                    ) : line.sell_all ? (
+                      <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--accent)]">
+                        All left
+                        {left.bottleCharge > 0 ? " · with original bottle" : ""}
                       </p>
                     ) : (
                       <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
@@ -1051,7 +1209,7 @@ export function SaleForm({
                         onClick={() => sellAllLeft(index)}
                       >
                         <span className="font-medium">
-                          All left · {formatMl(bottle.ml_on_hand)}ml
+                          All left · {formatMl(openBottleMl(bottle))}ml
                         </span>
                         <span
                           className={`text-[11px] tabular-nums ${
@@ -1059,7 +1217,13 @@ export function SaleForm({
                           }`}
                         >
                           {formatMmk(
-                            priceFor(bottle, bottle.ml_on_hand, prices),
+                            allLeftPrice(
+                              bottle,
+                              openBottleMl(bottle),
+                              prices,
+                              leftMl,
+                              defaultLeft(leftMl),
+                            ),
                           ) || "Set price"}
                         </span>
                       </button>
@@ -1102,6 +1266,111 @@ export function SaleForm({
                     })}
                     </div>
                   </div>
+
+                  {leftQuote && !line.is_present ? (
+                    <div className="space-y-3 border border-dashed border-[var(--accent)] bg-[var(--canvas)] p-3">
+                      <p className={labelClass}>All left cost</p>
+                      {bottle && splitBottleStock(bottle.ml_on_hand, bottle.bottle_size_ml).fullBottles > 0 ? (
+                        <p className="text-xs text-[var(--muted)]">
+                          Uses the opened bottle only.{" "}
+                          {splitBottleStock(bottle.ml_on_hand, bottle.bottle_size_ml).fullBottles} ×{" "}
+                          {formatMl(bottle.bottle_size_ml)}ml full stays in stock.
+                        </p>
+                      ) : null}
+                      <ul className="space-y-1 text-sm tabular-nums">
+                        <li className="flex justify-between gap-3">
+                          <span>Liquid {formatMl(line.size_ml)}ml</span>
+                          <span>{leftQuote.liquid > 0 ? formatMmk(leftQuote.liquid) : "No cost/ml"}</span>
+                        </li>
+                        {leftMlItems(leftMl.choices, leftMl.pricing.items).map((item) => {
+                          const on = Boolean(left.items[item.id]);
+                          return (
+                            <li key={item.id}>
+                              <label className="flex items-center justify-between gap-3">
+                                <span className="flex items-center gap-2">
+                                  <input
+                                    type="checkbox"
+                                    className="h-4 w-4"
+                                    checked={on}
+                                    onChange={(e) => {
+                                      const items = { ...left.items };
+                                      if (e.target.checked) items[item.id] = item.quantity;
+                                      else delete items[item.id];
+                                      changeLeft(index, { items });
+                                    }}
+                                  />
+                                  {item.name}
+                                  <span className="text-xs text-[var(--muted)]">
+                                    {item.quantity}
+                                    {isLabourItem(item.name) ? " hr" : "×"}
+                                  </span>
+                                </span>
+                                <span className={on ? undefined : "text-[var(--muted)] line-through"}>
+                                  {formatMmk(item.total)}
+                                </span>
+                              </label>
+                            </li>
+                          );
+                        })}
+                        {capExtra > 0 ? (
+                          <li className="flex justify-between gap-3">
+                            <span>Cap</span>
+                            <span>{formatMmk(capExtra)}</span>
+                          </li>
+                        ) : null}
+                      </ul>
+                      <div className="grid grid-cols-2 items-end gap-3">
+                        <label className="block space-y-1.5">
+                          <span className={labelClass}>Original bottle charge</span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="1"
+                            inputMode="numeric"
+                            className={fieldClass}
+                            value={left.bottleCharge || ""}
+                            placeholder="0"
+                            onChange={(e) =>
+                              changeLeft(index, {
+                                bottleCharge: Math.max(0, Number(e.target.value) || 0),
+                              })
+                            }
+                          />
+                        </label>
+                        <label className="block space-y-1.5">
+                          <span className={labelClass}>Target margin</span>
+                          <LeftMlMarginSelect
+                            value={left.marginPercent}
+                            onChange={(marginPercent) => changeLeft(index, { marginPercent })}
+                          />
+                        </label>
+                      </div>
+                      {leftQuote.cost > 0 ? (
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--stroke)] pt-2 text-sm tabular-nums">
+                          <p>
+                            Total cost {formatMmk(cogs)}
+                            <span className="ml-2 text-xs text-[var(--muted)]">
+                              20–25%: {formatMmk(priceAtMargin(cogs, 20))} –{" "}
+                              {formatMmk(priceAtMargin(cogs, 25))}
+                            </span>
+                          </p>
+                          <button
+                            type="button"
+                            className="text-xs text-[var(--accent)] underline"
+                            onClick={() =>
+                              updateLine(index, {
+                                left: { ...left, useSaved: false },
+                                unit_sale_price_mmk: priceAtMargin(cogs, left.marginPercent),
+                                price_touched: false,
+                              })
+                            }
+                          >
+                            Use {left.marginPercent}% price {formatMmk(priceAtMargin(cogs, left.marginPercent))}
+                          </button>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
 
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:items-end">
                     <label className="block space-y-1.5">
@@ -1168,11 +1437,18 @@ export function SaleForm({
                           : "text-[var(--muted)]"
                       }`}
                     >
+                      {line.sell_all && cogs > 0 ? (
+                        <span className="mb-1 block">
+                          <LeftMlMargin price={unitNet} cost={cogs} />
+                        </span>
+                      ) : null}
                       {line.is_present
                         ? `Present · cost ${cogs > 0 ? formatMmk(cogs) : "—"}`
                         : !line.full_bottle && !line.sell_all && pack == null
                           ? "No bottle cost"
-                          : `Margin ${formatMargin(margin)}${
+                          : line.sell_all
+                            ? `Cost ${cogs > 0 ? formatMmk(cogs) : "—"}`
+                            : `Margin ${formatMargin(margin)}${
                               cogs > 0 ? ` · cost ${formatMmk(cogs)}` : ""
                             }`}
                       {!line.is_present && line.line_discount_mmk > 0
@@ -1199,7 +1475,9 @@ export function SaleForm({
                     {line.is_present
                       ? " · present (free pour)"
                       : line.sell_all
-                        ? " · leftover pour"
+                        ? left.bottleCharge > 0
+                          ? " · all left with original bottle"
+                          : " · all left"
                         : line.full_bottle
                           ? " · sealed original / mini"
                           : line.with_cap
@@ -1218,7 +1496,7 @@ export function SaleForm({
             type="button"
             className={btnSecondaryClass}
             onClick={() =>
-              setLines((prev) => [...prev, blankLine(bottles, prices)])
+              setLines((prev) => [...prev, blankLine(bottles, prices, leftMl)])
             }
           >
             Add scent
@@ -1302,7 +1580,7 @@ export function SaleForm({
           {marginWarnings.thin > 0
             ? `${marginWarnings.thin} line${
                 marginWarnings.thin === 1 ? "" : "s"
-              } under 25% floor`
+              } under the margin floor`
             : null}
           . You can still confirm — raise price or check the price list.
         </p>

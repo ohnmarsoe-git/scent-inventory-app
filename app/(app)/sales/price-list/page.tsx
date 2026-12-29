@@ -5,7 +5,7 @@ import {
   showsOnSealedPriceList,
   type PerfumeSellChannel,
 } from "@/lib/domain/pricing";
-import { loadPriceListCostSetup } from "@/lib/packaging-costs";
+import { loadLeftMlSetup, loadPriceListCostSetup } from "@/lib/packaging-costs";
 import {
   PERFUME_GENDER_MIGRATION_HINT,
   asPerfumeGender,
@@ -82,9 +82,11 @@ export default async function PriceListPage({ searchParams }: PageProps) {
 
   let costSetup: Awaited<ReturnType<typeof loadPriceListCostSetup>> | null =
     null;
+  let leftMl: Awaited<ReturnType<typeof loadLeftMlSetup>> | null = null;
   let costError: string | null = null;
   try {
     costSetup = await loadPriceListCostSetup();
+    leftMl = await loadLeftMlSetup(costSetup.tools);
   } catch (loadError) {
     const message =
       loadError instanceof Error ? loadError.message : "Could not load costs.";
@@ -172,7 +174,7 @@ export default async function PriceListPage({ searchParams }: PageProps) {
         </p>
       ) : null}
 
-      {perfumeError || error || costError || !costSetup ? (
+      {perfumeError || error || costError || !costSetup || !leftMl ? (
         <p className="text-sm text-[var(--danger)]">
           {perfumeError?.message || error?.message || costError}
         </p>
@@ -189,6 +191,7 @@ export default async function PriceListPage({ searchParams }: PageProps) {
           stockBottles={costSetup.stockBottles}
           caps={costSetup.caps}
           capItems={costSetup.capItems}
+          leftMl={leftMl}
         />
       )}
     </div>

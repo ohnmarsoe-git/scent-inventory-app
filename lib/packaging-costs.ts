@@ -1,3 +1,4 @@
+import { parseLeftMlPricing, type LeftMlSetup } from "@/lib/domain/left-ml-pricing";
 import {
   capChoicesFromConsumables,
   capExtrasFromConsumables,
@@ -116,6 +117,30 @@ export async function loadPriceListCostSetup(): Promise<PriceListCostSetup> {
     stockBottles: stock.bottleBySize,
     capItems: capChoicesFromConsumables(rows),
     caps: capExtrasFromConsumables(rows),
+  };
+}
+
+/** Packaging, labour, and margin used to price all liquid left in a bottle. */
+export async function loadLeftMlSetup(choices?: ToolChoice[]): Promise<LeftMlSetup> {
+  const supabase = await createClient();
+  const [tools, { data, error }] = await Promise.all([
+    choices ??
+      loadConsumableRows().then((rows) =>
+        rows
+          .filter((row) => row.isActive !== false && isToolCandidate(row.category))
+          .filter((row) => row.unitCost > 0)
+          .map((row) => ({ id: row.id, name: row.name, unitCost: row.unitCost }))
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      ),
+    supabase.from("app_settings").select("left_ml_pricing").eq("id", 1).maybeSingle(),
+  ]);
+  if (error && !error.message.includes("left_ml_pricing")) {
+    throw new Error(error.message);
+  }
+  return {
+    choices: tools,
+    pricing: parseLeftMlPricing(error ? null : data?.left_ml_pricing, tools),
+    available: !error,
   };
 }
 

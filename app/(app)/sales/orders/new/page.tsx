@@ -1,6 +1,6 @@
 import { SaleForm } from "@/components/sales/sale-form";
 import { PageHeader } from "@/components/ui/page-header";
-import { loadCapExtras, loadPackagingCosts } from "@/lib/packaging-costs";
+import { loadCapExtras, loadLeftMlSetup, loadPackagingCosts } from "@/lib/packaging-costs";
 import { perfumeLabel, asOne } from "@/lib/supabase/relations";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,6 +14,7 @@ export default async function NewSalePage() {
     bundleResult,
     packaging,
     caps,
+    leftMl,
   ] = await Promise.all([
     supabase
       .from("customers")
@@ -41,6 +42,7 @@ export default async function NewSalePage() {
       .order("name"),
     loadPackagingCosts(),
     loadCapExtras(),
+    loadLeftMlSetup(),
   ]);
 
   const bundleRows = bundleResult.error ? [] : (bundleResult.data ?? []);
@@ -106,6 +108,7 @@ export default async function NewSalePage() {
         prices={prices}
         packaging={packaging}
         caps={caps}
+        leftMl={leftMl}
         bundles={bundles}
       />
     </div>
