@@ -17,15 +17,15 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --color-error: oklch(49% 0.17 32);
   --color-success: oklch(45% 0.1 150);
-  --color-paper: oklch(97.5% 0.008 75);
-  --color-paper-2: oklch(94.5% 0.012 70);
-  --color-paper-3: oklch(90.5% 0.014 65);
-  --color-ink: oklch(22% 0.015 255);
-  --color-ink-2: oklch(33% 0.015 255);
-  --color-muted: oklch(46% 0.015 40);
-  --color-rule: oklch(86% 0.012 65);
-  --color-rule-2: oklch(76% 0.014 60);
-  --color-field: oklch(99% 0.005 75);
+  --color-paper: oklch(96.7% 0.003 265);
+  --color-paper-2: oklch(93.6% 0.005 258);
+  --color-paper-3: oklch(91.2% 0.006 255);
+  --color-ink: oklch(24.1% 0.012 248);
+  --color-ink-2: oklch(34.5% 0.012 248);
+  --color-muted: oklch(45.5% 0.012 248);
+  --color-rule: oklch(88.1% 0.006 255);
+  --color-rule-2: oklch(79.7% 0.011 257);
+  --color-field: oklch(98.8% 0.002 248);
   --color-accent: oklch(47% 0.11 8);
   --color-accent-deep: oklch(41% 0.11 8);
   --color-accent-wash: oklch(93% 0.025 8);
@@ -40,7 +40,7 @@
   --radius-control: 6px;
   --radius-pill: 999px;
   --shadow-card: none;
-  --shadow-float: 0 8px 24px oklch(22% 0.015 255 / 0.12);
+  --shadow-float: 0 8px 24px oklch(24.1% 0.012 248 / 0.12);
   --tracking-display: -0.02em;
 }
 :root {
