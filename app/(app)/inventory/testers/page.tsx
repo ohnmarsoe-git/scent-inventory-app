@@ -65,7 +65,7 @@ export default async function TestersPage({ searchParams }: PageProps) {
         backLabel="Inventory"
       />
 
-      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
       <div className="panel max-w-xl xl:max-w-none">
         <TesterForm sources={sources} />
       </div>

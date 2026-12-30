@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
+import { ScentPicker } from "@/components/sales/scent-picker";
 import { recordTester } from "@/lib/actions/tester";
 import {
   btnPrimaryClass,
@@ -52,6 +53,18 @@ export function TesterForm({ sources }: TesterFormProps) {
     return { ml, cost, left };
   }, [quantity, sizeMl, source]);
 
+  const scentOptions = useMemo(
+    () =>
+      sources
+        .map((item) => ({
+          perfume_id: item.perfume_id,
+          label: item.label,
+          ml_on_hand: item.quantity_ml,
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base" })),
+    [sources],
+  );
+
   const isPreset = (TESTER_SIZES as readonly number[]).includes(sizeMl);
 
   function setSize(ml: number) {
@@ -90,16 +103,19 @@ export function TesterForm({ sources }: TesterFormProps) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-      <label className="block space-y-1.5">
-        <span className={labelClass}>Scent</span>
-        <select className={fieldClass} {...register("perfume_id")}>
-          {sources.map((item) => (
-            <option key={item.perfume_id} value={item.perfume_id}>
-              {item.label}, {roundMl(item.quantity_ml)} ml left
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="space-y-1.5">
+        <label htmlFor="tester-scent" className={labelClass}>Scent</label>
+        <input type="hidden" {...register("perfume_id")} />
+        <ScentPicker
+          inputId="tester-scent"
+          options={scentOptions}
+          value={perfumeId}
+          onChange={(id) =>
+            setValue("perfume_id", id, { shouldDirty: true, shouldValidate: true })
+          }
+          label="Scent"
+        />
+      </div>
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">

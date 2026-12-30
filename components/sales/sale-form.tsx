@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 
 import { LeftMlMargin, LeftMlMarginSelect } from "@/components/sales/left-ml-pricing";
+import { ScentPicker } from "@/components/sales/scent-picker";
 import { findOrCreateCustomerByName } from "@/lib/actions/customers";
 import { createSale, updateSale } from "@/lib/actions/sales";
 import { allocateBundleUnitPrices } from "@/lib/domain/bundles";
@@ -390,6 +391,7 @@ export function SaleForm({
     }
     return [blankLine(bottles, prices, leftMl)];
   });
+  const [pickerLine, setPickerLine] = useState<number | null>(null);
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const suggestions = useMemo(() => {
@@ -628,6 +630,7 @@ export function SaleForm({
 
   function addPresentLine() {
     const line = blankLine(bottles, prices, leftMl);
+    setPickerLine(lines.length);
     setLines((prev) => [
       ...prev,
       {
@@ -1050,25 +1053,23 @@ export function SaleForm({
             return (
               <article
                 key={index}
-                className="overflow-hidden rounded-card border border-rule-2 bg-paper"
+                className="rounded-card border border-rule-2 bg-paper"
               >
-                <div className="flex flex-wrap items-start gap-3 bg-paper-2 px-4 py-3">
+                <div className="scent-line-head flex flex-wrap items-start gap-3 bg-paper-2 px-4 py-3">
                   <span className="w-5 shrink-0 pt-2.5 text-xs font-semibold tabular-nums text-muted">
                     {index + 1}
                   </span>
-                  <div className="min-w-0 flex-1 basis-56 space-y-1">
-                    <select
-                      className={`${fieldClass} font-medium`}
+                  <div className="min-w-0 flex-1 basis-[calc(100%-2rem)] space-y-1 sm:basis-56">
+                    <ScentPicker
+                      options={bottles}
                       value={line.perfume_id}
-                      onChange={(e) => changeScent(index, e.target.value)}
-                      aria-label={`Scent for line ${index + 1}`}
-                    >
-                      {bottles.map((b) => (
-                        <option key={b.perfume_id} value={b.perfume_id}>
-                          {b.label}, {b.ml_on_hand} ml
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(perfumeId) => changeScent(index, perfumeId)}
+                      label={`Scent for line ${index + 1}`}
+                      usedIds={lines
+                        .filter((_, i) => i !== index)
+                        .map((other) => other.perfume_id)}
+                      autoOpen={pickerLine === index}
+                    />
                     {line.from_bundle ? (
                       <p className="stat-label">
                         From {line.from_bundle}
@@ -1100,9 +1101,10 @@ export function SaleForm({
                     <button
                       type="button"
                       className="min-h-10 whitespace-nowrap px-1 text-sm font-medium text-error hover:underline"
-                      onClick={() =>
-                        setLines((prev) => prev.filter((_, i) => i !== index))
-                      }
+                      onClick={() => {
+                        setPickerLine(null);
+                        setLines((prev) => prev.filter((_, i) => i !== index));
+                      }}
                     >
                       Remove
                     </button>
@@ -1497,9 +1499,10 @@ export function SaleForm({
           <button
             type="button"
             className={btnSecondaryClass}
-            onClick={() =>
-              setLines((prev) => [...prev, blankLine(bottles, prices, leftMl)])
-            }
+            onClick={() => {
+              setPickerLine(lines.length);
+              setLines((prev) => [...prev, blankLine(bottles, prices, leftMl)]);
+            }}
           >
             Add scent
           </button>
