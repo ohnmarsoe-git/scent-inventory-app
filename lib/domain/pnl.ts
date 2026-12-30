@@ -152,17 +152,58 @@ export type DashboardMetrics = {
   pendingPurchases: number;
 };
 
-export async function getDashboardMetrics(): Promise<DashboardMetrics> {
+function asNumber(value: unknown): number {
+  const n = Number(value ?? 0);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function dashboardFromRpc(
+  range: DateRange,
+  payload: Record<string, unknown>,
+): DashboardMetrics {
+  const revenue = asNumber(payload.revenue);
+  const cogs = asNumber(payload.cogs);
+  const collected = asNumber(payload.collected);
+  const paymentFees = Math.max(0, asNumber(payload.payment_fees));
+  const expenses = asNumber(payload.expenses);
+  const samples = asNumber(payload.samples);
+  const grossProfit = revenue - cogs;
+
+  return {
+    month: {
+      range,
+      revenue,
+      cogs,
+      grossProfit,
+      expenses,
+      samples,
+      netProfit: grossProfit - expenses - samples - paymentFees,
+      collected,
+      paymentFees,
+      collectedNet: Math.max(0, collected - paymentFees),
+      outstanding: asNumber(payload.outstanding),
+      expenseByCategory: [],
+    },
+    inventoryValue: asNumber(payload.inventory_value),
+    perfumeCount: asNumber(payload.perfume_count),
+    lowStockCount: asNumber(payload.low_stock_count),
+    pendingPurchases: asNumber(payload.pending_purchases),
+  };
+}
+
+async function getDashboardMetricsFromQueries(
+  monthRange: DateRange,
+): Promise<DashboardMetrics> {
   const supabase = await createClient();
-  const monthRange = resolvePeriod("this_month");
-  const month = await getProfitLossSummary(monthRange);
 
   const [
+    month,
     { data: stock },
     { count: perfumeCount },
     { data: lowLiquid },
     { count: pendingPurchases },
   ] = await Promise.all([
+    getProfitLossSummary(monthRange),
     supabase
       .from("inventory_items")
       .select("quantity_on_hand, avg_unit_cost_mmk")
@@ -195,4 +236,54 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     lowStockCount: lowLiquid?.length ?? 0,
     pendingPurchases: pendingPurchases ?? 0,
   };
+}
+
+let dashboardRpcAvailable: boolean | null = null;
+
+function parseRpcPayload(data: unknown): Record<string, unknown> | null {
+  if (!data) return null;
+  if (typeof data === "string") {
+    try {
+      const parsed = JSON.parse(data) as unknown;
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return parsed as Record<string, unknown>;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+  if (typeof data === "object" && !Array.isArray(data)) {
+    return data as Record<string, unknown>;
+  }
+  return null;
+}
+
+function isMissingRpc(message: string | undefined): boolean {
+  if (!message) return false;
+  return /could not find the function|schema cache|does not exist|PGRST202/i.test(
+    message,
+  );
+}
+
+export async function getDashboardMetrics(): Promise<DashboardMetrics> {
+  const supabase = await createClient();
+  const monthRange = resolvePeriod("this_month");
+
+  if (dashboardRpcAvailable !== false) {
+    const { data, error } = await supabase.rpc("get_dashboard_metrics", {
+      p_from: monthRange.from,
+      p_to: monthRange.to,
+    });
+    const payload = parseRpcPayload(data);
+    if (!error && payload) {
+      dashboardRpcAvailable = true;
+      return dashboardFromRpc(monthRange, payload);
+    }
+    if (isMissingRpc(error?.message)) {
+      dashboardRpcAvailable = false;
+    }
+  }
+
+  return getDashboardMetricsFromQueries(monthRange);
 }

@@ -6,7 +6,6 @@ import "./globals.css";
 const body = Figtree({
   variable: "--font-face",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -45,8 +44,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${body.variable} h-full antialiased`}>
-      <body className="min-h-full">{children}</body>
+    <html
+      lang="en"
+      className={`${body.variable} h-full antialiased`}
+      style={{ backgroundColor: "#f3f4f6" }}
+    >
+      <body className="min-h-full" style={{ backgroundColor: "#f3f4f6" }}>
+        {children}
+      </body>
     </html>
   );
 }

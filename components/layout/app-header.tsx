@@ -4,12 +4,9 @@ import { BrandMark } from "@/components/layout/brand-logo";
 import { NavDrawer } from "@/components/layout/nav-drawer";
 import { useNavMenu } from "@/components/layout/nav-menu-context";
 import { SignOutButton } from "@/components/layout/sign-out-button";
+import { UserEmail } from "@/components/layout/user-email";
 
-type AppHeaderProps = {
-  userEmail?: string | null;
-};
-
-export function AppHeader({ userEmail }: AppHeaderProps) {
+export function AppHeader() {
   const { open, openMenu, closeMenu } = useNavMenu();
 
   return (
@@ -38,11 +35,7 @@ export function AppHeader({ userEmail }: AppHeaderProps) {
         </div>
 
         <div className="ml-auto flex items-center gap-3">
-          {userEmail ? (
-            <span className="hidden max-w-[16rem] truncate text-sm text-muted sm:inline">
-              {userEmail}
-            </span>
-          ) : null}
+          <UserEmail />
           <SignOutButton />
         </div>
       </header>

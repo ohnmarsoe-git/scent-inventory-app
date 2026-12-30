@@ -40,42 +40,36 @@ export default async function CustomersPage({ searchParams }: PageProps) {
 
   const { data: customers, error, count } = await query.range(from, to);
   const total = count ?? 0;
-
-  // Outstanding balances from open sales
-  const { data: openSales } = await supabase
-    .from("sales")
-    .select("customer_id, remaining_amount_mmk, total_mmk, paid_amount_mmk")
-    .eq("is_voided", false)
-    .gt("remaining_amount_mmk", 0);
+  const customerIds = (customers ?? []).map((customer) => customer.id);
 
   const outstandingByCustomer = new Map<string, number>();
   const paidByCustomer = new Map<string, number>();
   const purchaseByCustomer = new Map<string, number>();
 
-  const { data: allSales } = await supabase
-    .from("sales")
-    .select("customer_id, total_mmk, paid_amount_mmk")
-    .eq("is_voided", false)
-    .not("customer_id", "is", null);
+  if (customerIds.length) {
+    const { data: pageSales } = await supabase
+      .from("sales")
+      .select("customer_id, remaining_amount_mmk, total_mmk, paid_amount_mmk")
+      .eq("is_voided", false)
+      .in("customer_id", customerIds);
 
-  for (const sale of allSales ?? []) {
-    if (!sale.customer_id) continue;
-    purchaseByCustomer.set(
-      sale.customer_id,
-      (purchaseByCustomer.get(sale.customer_id) ?? 0) + Number(sale.total_mmk),
-    );
-    paidByCustomer.set(
-      sale.customer_id,
-      (paidByCustomer.get(sale.customer_id) ?? 0) + Number(sale.paid_amount_mmk),
-    );
-  }
-  for (const sale of openSales ?? []) {
-    if (!sale.customer_id) continue;
-    outstandingByCustomer.set(
-      sale.customer_id,
-      (outstandingByCustomer.get(sale.customer_id) ?? 0) +
-        Number(sale.remaining_amount_mmk),
-    );
+    for (const sale of pageSales ?? []) {
+      if (!sale.customer_id) continue;
+      purchaseByCustomer.set(
+        sale.customer_id,
+        (purchaseByCustomer.get(sale.customer_id) ?? 0) + Number(sale.total_mmk),
+      );
+      paidByCustomer.set(
+        sale.customer_id,
+        (paidByCustomer.get(sale.customer_id) ?? 0) +
+          Number(sale.paid_amount_mmk),
+      );
+      outstandingByCustomer.set(
+        sale.customer_id,
+        (outstandingByCustomer.get(sale.customer_id) ?? 0) +
+          Number(sale.remaining_amount_mmk),
+      );
+    }
   }
 
   return (
